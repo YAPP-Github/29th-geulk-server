@@ -20,9 +20,9 @@ ERD의 이름은 단수 대문자(`ROOM_MEMBER`)지만 실제 테이블은 복�
 | FK | `BIGINT`. 이름은 ERD를 따른다 (`room_id`, 역할이 있으면 `sender_id`) |
 | 문자열 | `TEXT` |
 | enum | 문자열로 저장한다 |
-| 시각 | `TIMESTAMPTZ` |
+| 시각 | `TIMESTAMP`. 한국 시간을 넣는다. SQL의 `now()`는 DB 시간대를 따르므로 쓰지 않는다 |
 | 날짜 | `DATE` |
-| 공통 컬럼 | 모든 테이블에 `created_at`, `updated_at` (`TIMESTAMPTZ NOT NULL`). ERD 표에는 생략돼 있다 |
+| 공통 컬럼 | 모든 테이블에 `created_at`, `updated_at` (`TIMESTAMP NOT NULL`). ERD 표에는 생략돼 있다 |
 
 - 삭제되거나 무효가 된 행을 뺀 유니크는 부분 유니크 인덱스로 만든다 (방당 유효 초대 링크 1개, 하루 유효 인증 1건)
 - ERD에 노란색으로 표시된 미정 항목은 임의로 정하지 말고 확인받은 뒤 만든다
