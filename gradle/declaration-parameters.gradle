@@ -1,0 +1,71 @@
+// 메서드, 생성자, record 선언의 파라미터가 2개 이상이면 줄마다 하나씩 두고 닫는 괄호를 단독 줄에 둔다.
+// google-java-format에는 이 옵션이 없어 그 결과를 다시 정리한다. 호출부와 람다는 건드리지 않는다.
+
+import java.util.regex.Pattern
+
+// 문자열과 주석 안의 괄호, 쉼표를 구조로 오해하지 않도록 같은 길이로 가린다
+def LITERAL = Pattern.compile(/(?s)"""(?:\\.|.)*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\/[^\n]*|\/\*.*?\*\//)
+def HEADER = Pattern.compile(/(?m)^( *)(?:[\w@.<>\[\],?&]+\s+)*\w+(?:<[^(){};=]*>)?\(/)
+def PARAMETER = Pattern.compile(/(?s)(?:(?:final|@[\w.]+(?:\((?:[^()]|\([^()]*\))*\))?)\s+)*(?!new\b|return\b)[\w.]+(?:<.*>)?(?:\[\])*(?:\.\.\.)?\s+\w+/)
+def TAIL = Pattern.compile(/\s*(?:throws\b|implements\b|\{|;)/)
+def COMMENT_MARK = '\u0001'
+
+ext.breakDeclarationParameters = { String source ->
+	def masked = new StringBuilder(source)
+	def literal = LITERAL.matcher(source)
+	while (literal.find()) {
+		def mark = literal.group().startsWith('/') ? COMMENT_MARK : '_'
+		for (int i = literal.start(); i < literal.end(); i++) {
+			if (source.charAt(i) != ('\n' as char)) masked.setCharAt(i, mark as char)
+		}
+	}
+	def code = masked.toString()
+
+	def out = new StringBuilder()
+	int copied = 0
+	int from = 0
+	def header = HEADER.matcher(code)
+	while (header.find(from)) {
+		int open = header.end() - 1
+		from = header.end()
+
+		int depth = 0
+		int close = -1
+		def cuts = [open]
+		for (int i = open; i < code.length(); i++) {
+			def c = code.substring(i, i + 1)
+			if (c in ['(', '<', '{', '[']) depth++
+			else if (c in [')', '>', '}', ']']) depth--
+			else if (c == ',' && depth == 1) cuts << i
+			if (depth == 0) {
+				close = i
+				break
+			}
+		}
+		if (close < 0 || cuts.size() < 2) continue
+		def tail = TAIL.matcher(code).region(close + 1, code.length())
+		if (!tail.lookingAt()) continue
+
+		cuts << close
+		def ranges = (0..<cuts.size() - 1).collect { [cuts[it] + 1, cuts[it + 1]] }
+		def isDeclaration = ranges.every { r ->
+			def text = code.substring(r[0], r[1])
+			!text.contains(COMMENT_MARK) && PARAMETER.matcher(text.trim()).matches()
+		}
+		if (!isDeclaration) continue
+
+		def indent = header.group(1)
+		def parameters = ranges.collect { r -> source.substring(r[0], r[1]).trim().replaceAll(/\n\s*/, ' ') }
+		out.append(source, copied, open + 1)
+		out.append(parameters.collect { "\n${indent}        ${it}" }.join(','))
+		out.append("\n${indent})")
+		copied = close + 1
+		if (code.substring(copied) =~ /\A\s*(?:throws|implements)\b/) {
+			out.append(' ')
+			while (Character.isWhitespace(source.charAt(copied))) copied++
+		}
+		from = close + 1
+	}
+	out.append(source, copied, source.length())
+	return out.toString()
+}
