@@ -1,0 +1,110 @@
+// google-java-format에 없는 줄바꿈 규칙 두 가지를 그 결과에 덧입힌다.
+// 1. 메서드, 생성자, record 선언의 파라미터가 2개 이상이면 줄마다 하나씩 둔다. 람다는 건드리지 않는다
+// 2. 여는 괄호 바로 뒤에서 줄이 바뀌면 닫는 괄호를 단독 줄에 둔다. 선언과 호출 모두 해당한다
+
+import java.util.regex.Pattern
+
+// Spotless가 단계를 직렬화하므로 로직은 클래스에 두고 클로저는 호출만 한다
+class JavaLineBreaks {
+
+	static String apply(String source) {
+		return isolateClosingParentheses(breakDeclarationParameters(source))
+	}
+
+	// 문자열과 주석 안의 괄호, 쉼표를 구조로 오해하지 않도록 같은 길이로 가린다
+	static final LITERAL = Pattern.compile(/(?s)"""(?:\\.|.)*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\/[^\n]*|\/\*.*?\*\//)
+	static final HEADER = Pattern.compile(/(?m)^( *)(?:[\w@.<>\[\],?&]+\s+)*\w+(?:<[^(){};=]*>)?\(/)
+	static final PARAMETER = Pattern.compile(/(?s)(?:(?:final|@[\w.]+(?:\((?:[^()]|\([^()]*\))*\))?)\s+)*(?!new\b|return\b)[\w.]+(?:<.*>)?(?:\[\])*(?:\.\.\.)?\s+\w+/)
+	static final TAIL = Pattern.compile(/\s*(?:throws\b|implements\b|\{|;)/)
+	static final COMMENT_MARK = '\u0001'
+	static final INLINE = 'inline'
+
+	private static String mask(String source) {
+		def masked = new StringBuilder(source)
+		def literal = LITERAL.matcher(source)
+		while (literal.find()) {
+			def mark = literal.group().startsWith('/') ? COMMENT_MARK : '_'
+			for (int i = literal.start(); i < literal.end(); i++) {
+				if (source.charAt(i) != ('\n' as char)) masked.setCharAt(i, mark as char)
+			}
+		}
+		return masked.toString()
+	}
+
+	private static String breakDeclarationParameters(String source) {
+		def code = mask(source)
+		def out = new StringBuilder()
+		int copied = 0
+		int from = 0
+		def header = HEADER.matcher(code)
+		while (header.find(from)) {
+			int open = header.end() - 1
+			from = header.end()
+
+			int depth = 0
+			int close = -1
+			def cuts = [open]
+			for (int i = open; i < code.length(); i++) {
+				def c = code.substring(i, i + 1)
+				if (c in ['(', '<', '{', '[']) depth++
+				else if (c in [')', '>', '}', ']']) depth--
+				else if (c == ',' && depth == 1) cuts << i
+				if (depth == 0) {
+					close = i
+					break
+				}
+			}
+			if (close < 0 || cuts.size() < 2) continue
+			def tail = TAIL.matcher(code).region(close + 1, code.length())
+			if (!tail.lookingAt()) continue
+
+			cuts << close
+			def ranges = (0..<cuts.size() - 1).collect { [cuts[it] + 1, cuts[it + 1]] }
+			def isDeclaration = ranges.every { r ->
+				def text = code.substring(r[0], r[1])
+				!text.contains(COMMENT_MARK) && PARAMETER.matcher(text.trim()).matches()
+			}
+			if (!isDeclaration) continue
+
+			def indent = header.group(1)
+			def parameters = ranges.collect { r -> source.substring(r[0], r[1]).trim().replaceAll(/\n\s*/, ' ') }
+			out.append(source, copied, open + 1)
+			out.append(parameters.collect { "\n${indent}        ${it}" }.join(','))
+			out.append("\n${indent})")
+			copied = close + 1
+			if (code.substring(copied) =~ /\A\s*(?:throws|implements)\b/) {
+				out.append(' ')
+				while (Character.isWhitespace(source.charAt(copied))) copied++
+			}
+			from = close + 1
+		}
+		out.append(source, copied, source.length())
+		return out.toString()
+	}
+
+	private static String isolateClosingParentheses(String source) {
+		def code = mask(source)
+		def out = new StringBuilder()
+		def opened = new ArrayDeque()
+		int copied = 0
+		int lineStart = 0
+		for (int i = 0; i < code.length(); i++) {
+			def c = code.substring(i, i + 1)
+			if (c == '\n') {
+				lineStart = i + 1
+			} else if (c == '(') {
+				def indent = source.substring(lineStart).find(/\A */)
+				opened.push(code.startsWith('\n', i + 1) ? indent : INLINE)
+			} else if (c == ')') {
+				def indent = opened.pop()
+				if (indent == INLINE || code.substring(lineStart, i).isBlank()) continue
+				out.append(source, copied, i).append('\n').append(indent)
+				copied = i
+			}
+		}
+		out.append(source, copied, source.length())
+		return out.toString()
+	}
+}
+
+ext.applyJavaLineBreaks = { String source -> JavaLineBreaks.apply(source) }

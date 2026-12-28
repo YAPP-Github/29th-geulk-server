@@ -34,7 +34,8 @@ class GlobalExceptionHandlerTest {
     void invalidBody() throws Exception {
         expectError(
                 post("/body").contentType(MediaType.APPLICATION_JSON).content("{\"name\": \" \"}"),
-                ErrorCode.COMMON_INVALID_REQUEST);
+                ErrorCode.COMMON_INVALID_REQUEST
+        );
     }
 
     @Test
@@ -42,7 +43,8 @@ class GlobalExceptionHandlerTest {
     void malformedJson() throws Exception {
         expectError(
                 post("/body").contentType(MediaType.APPLICATION_JSON).content("{"),
-                ErrorCode.COMMON_INVALID_REQUEST);
+                ErrorCode.COMMON_INVALID_REQUEST
+        );
     }
 
     @Test
@@ -69,7 +71,8 @@ class GlobalExceptionHandlerTest {
     void unsupportedMediaType() throws Exception {
         expectError(
                 post("/body").contentType(MediaType.TEXT_PLAIN).content("name"),
-                ErrorCode.COMMON_UNSUPPORTED_MEDIA_TYPE);
+                ErrorCode.COMMON_UNSUPPORTED_MEDIA_TYPE
+        );
     }
 
     @Test

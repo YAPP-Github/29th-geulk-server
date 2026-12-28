@@ -19,7 +19,8 @@ import org.springframework.context.annotation.Import;
 @Tag("integration")
 @Import({TestcontainersConfiguration.class, JpaAuditingConfig.class})
 @DataJpaTest(
-        properties = {"spring.jpa.hibernate.ddl-auto=create-drop", "spring.flyway.enabled=false"})
+        properties = {"spring.jpa.hibernate.ddl-auto=create-drop", "spring.flyway.enabled=false"}
+)
 class BaseTimeEntityTest {
 
     @Autowired private TestEntityManager entityManager;

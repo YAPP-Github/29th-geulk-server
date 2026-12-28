@@ -36,7 +36,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ErrorCode errorCode = resolveErrorCode(statusCode);
         logMvcException(e, errorCode, request);
         return super.handleExceptionInternal(
-                e, ErrorResponse.from(errorCode), headers, errorCode.getStatus(), request);
+                e, ErrorResponse.from(errorCode), headers, errorCode.getStatus(), request
+        );
     }
 
     private ErrorCode resolveErrorCode(HttpStatusCode statusCode) {
@@ -72,7 +73,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                                 errorCode,
                                 request.getDescription(false),
                                 e.getClass().getSimpleName(),
-                                invalidFields));
+                                invalidFields
+                        )
+        );
     }
 
     private ResponseEntity<ErrorResponse> toResponse(ErrorCode errorCode) {

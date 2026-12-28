@@ -58,8 +58,9 @@ throw new RestApiException(ErrorCode.ROOM_NOT_FOUND);
 - 포맷은 Spotless(google-java-format AOSP 스타일)가 강제한다. 손으로 맞추지 말고 `./gradlew spotlessApply`를 쓴다
 - 커밋할 때 pre-commit 훅이 스테이징된 Java 파일을 자동으로 포맷한다
 - 메서드, 생성자, record 선언의 파라미터가 2개 이상이면 줄마다 하나씩 쓰고 닫는 괄호는 단독 줄에 둔다. 1개면 한 줄에 쓴다
-- 호출부와 람다 파라미터는 이 규칙의 대상이 아니다
-- 파라미터 규칙도 `spotlessApply`가 맞춘다 (`gradle/declaration-parameters.gradle`). 파라미터 사이에 주석이 있는 선언은 건너뛴다
+- 호출부는 인자가 한 줄에 들어가면 그대로 쓴다. 여는 괄호 바로 뒤에서 줄이 바뀌면 닫는 괄호를 단독 줄에 둔다
+- 람다 파라미터는 이 규칙의 대상이 아니다
+- 이 규칙들도 `spotlessApply`가 맞춘다 (`gradle/java-line-breaks.gradle`). 파라미터 사이에 주석이 있는 선언은 건너뛴다
 
 ```java
 public Room findRoom(Long roomId) {}
@@ -68,6 +69,14 @@ public void joinRoom(
         Long roomId,
         Long memberId
 ) {}
+
+logger.warn(
+        "%s %s"
+                .formatted(
+                        errorCode,
+                        invalidFields
+                )
+);
 ```
 
 ## 빈 줄
