@@ -3,22 +3,23 @@ package com.yapp.fixture;
 import com.yapp.geulk.global.common.BaseTimeEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import static jakarta.persistence.GenerationType.IDENTITY;
+import static lombok.AccessLevel.PROTECTED;
+
 // com.yapp.geulk 안에 두면 다른 통합 테스트의 스키마 검증(ddl-auto: validate)에 걸린다
 @Entity
-@Table(name = "audited_entities")
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "audited_entities")
+@NoArgsConstructor(access = PROTECTED)
 public class AuditedEntity extends BaseTimeEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = IDENTITY)
     private Long id;
 
     private String name;
