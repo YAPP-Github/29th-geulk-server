@@ -2,11 +2,10 @@ package com.yapp.geulk.global.response;
 
 import java.util.List;
 import java.util.function.Function;
-import org.jspecify.annotations.Nullable;
 
 public record CursorResponse<T>(
         List<T> items,
-        @Nullable Long nextCursor
+        Long nextCursor
 ) {
 
     public static <T> CursorResponse<T> of(

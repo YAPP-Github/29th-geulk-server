@@ -1,8 +1,8 @@
 package com.yapp.geulk.global.common;
 
 import java.time.Clock;
-import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -15,15 +15,11 @@ public class KoreanTime {
 
     private final Clock clock;
 
+    public LocalDateTime now() {
+        return LocalDateTime.ofInstant(clock.instant(), KOREA);
+    }
+
     public LocalDate today() {
-        return toDate(clock.instant());
-    }
-
-    public LocalDate toDate(Instant instant) {
-        return LocalDate.ofInstant(instant, KOREA);
-    }
-
-    public Instant startOfDay(LocalDate date) {
-        return date.atStartOfDay(KOREA).toInstant();
+        return now().toLocalDate();
     }
 }

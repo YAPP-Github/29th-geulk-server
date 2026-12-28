@@ -1,11 +1,12 @@
 package com.yapp.geulk.global.common;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import com.yapp.fixture.AuditedEntity;
 import com.yapp.geulk.TestcontainersConfiguration;
 import com.yapp.geulk.global.config.JpaAuditingConfig;
-import java.time.Instant;
+import com.yapp.geulk.global.config.TimeConfig;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -16,14 +17,23 @@ import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Import;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
 @Tag("integration")
-@Import({TestcontainersConfiguration.class, JpaAuditingConfig.class})
+@Import({
+    TestcontainersConfiguration.class,
+    JpaAuditingConfig.class,
+    TimeConfig.class,
+    KoreanTime.class
+})
 @DataJpaTest(
         properties = {"spring.jpa.hibernate.ddl-auto=create-drop", "spring.flyway.enabled=false"}
 )
 class BaseTimeEntityTest {
 
-    @Autowired private TestEntityManager entityManager;
+    @Autowired
+    private TestEntityManager entityManager;
 
     @Test
     @DisplayName("저장하면 생성 시각과 수정 시각이 기록된다")
@@ -35,10 +45,21 @@ class BaseTimeEntityTest {
     }
 
     @Test
+    @DisplayName("서버 시간대와 상관없이 한국 시각으로 기록된다")
+    void recordInKoreanTime() {
+        AuditedEntity saved = reload(entityManager.persistAndFlush(new AuditedEntity("처음")));
+
+        assertThat(saved.getCreatedAt())
+                .isCloseTo(
+                        LocalDateTime.now(ZoneId.of("Asia/Seoul")), within(1, ChronoUnit.MINUTES)
+                );
+    }
+
+    @Test
     @DisplayName("수정하면 수정 시각만 바뀐다")
     void recordOnUpdate() {
         AuditedEntity saved = reload(entityManager.persistAndFlush(new AuditedEntity("처음")));
-        Instant createdAt = saved.getCreatedAt();
+        LocalDateTime createdAt = saved.getCreatedAt();
 
         saved.rename("나중");
         AuditedEntity updated = reload(entityManager.persistAndFlush(saved));
