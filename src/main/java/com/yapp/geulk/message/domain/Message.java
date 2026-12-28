@@ -1,0 +1,86 @@
+package com.yapp.geulk.message.domain;
+
+import com.yapp.geulk.global.common.BaseTimeEntity;
+import com.yapp.geulk.penaltybattle.domain.PenaltyBattle;
+import com.yapp.geulk.room.domain.Room;
+import com.yapp.geulk.roommember.domain.RoomMember;
+import com.yapp.geulk.verification.domain.Verification;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import java.time.LocalDateTime;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+import static jakarta.persistence.FetchType.LAZY;
+import static jakarta.persistence.GenerationType.IDENTITY;
+import static lombok.AccessLevel.PROTECTED;
+
+@Entity
+@Getter
+@Table(name = "messages")
+@NoArgsConstructor(access = PROTECTED)
+public class Message extends BaseTimeEntity {
+
+    @Id
+    @GeneratedValue(strategy = IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = LAZY)
+    @JoinColumn(name = "room_id", nullable = false)
+    private Room room;
+
+    @ManyToOne(fetch = LAZY)
+    @JoinColumn(name = "sender_id")
+    private RoomMember sender;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private MessageType type;
+
+    @Column
+    private String content;
+
+    @Column
+    private String imageUrl;
+
+    @Column
+    private String audioUrl;
+
+    @Column
+    private String emojiCode;
+
+    @ManyToOne(fetch = LAZY)
+    @JoinColumn(name = "anchor_message_id")
+    private Message anchorMessage;
+
+    @Column(name = "offset_x")
+    private Double offsetX;
+
+    @Column(name = "offset_y")
+    private Integer offsetY;
+
+    @Column
+    private Double widthRatio;
+
+    @Column
+    private Double aspectRatio;
+
+    @OneToOne(fetch = LAZY)
+    @JoinColumn(name = "verification_id")
+    private Verification verification;
+
+    @ManyToOne(fetch = LAZY)
+    @JoinColumn(name = "battle_id")
+    private PenaltyBattle battle;
+
+    @Column
+    private LocalDateTime deletedAt;
+}
