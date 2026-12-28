@@ -43,13 +43,15 @@
 `.claude/rules/` - paths 매칭 파일 작업 시 자동 로드
 
 - 프로젝트 구조 → `rules/project-structure.md`
-- 공통 코드 컨벤션 → `rules/code-convention/common.md`
+- 코드 컨벤션 → `rules/code-convention/` (`common`, `controller`, `service`, `repository`, `domain`, `dto`)
+- 마이그레이션, 컬럼 타입 → `rules/migration.md`
 
 `.claude/spec/` - 스킬과 작업에서 필요할 때만 참조
 
 - Git 컨벤션 → `spec/git-convention.md`
 - 테스트 컨벤션 → `spec/test-convention.md`
 - PR 작성 규칙 → `spec/pr-writing.md`
+- 서비스 정책(단일 출처) → `spec/service-policy/README.md`
 
 ## 하네스
 
