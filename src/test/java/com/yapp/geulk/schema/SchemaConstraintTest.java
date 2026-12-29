@@ -136,9 +136,11 @@ class SchemaConstraintTest {
     void dailyVerification() {
         Long goalId = insertGoal(insertRoomMember(insertRoom(), insertMember()), 3, 2);
         Long cycleId = insertGoalCycle(goalId);
-        insertVerification(goalId, cycleId);
+        insertGoalVerification(goalId, cycleId);
 
-        assertViolates("uk_verifications_goal_date", () -> insertVerification(goalId, cycleId));
+        assertViolates(
+                "uk_goal_verifications_goal_date", () -> insertGoalVerification(goalId, cycleId)
+        );
     }
 
     @Test
@@ -146,10 +148,10 @@ class SchemaConstraintTest {
     void verifyAgainAfterDeletion() {
         Long goalId = insertGoal(insertRoomMember(insertRoom(), insertMember()), 3, 2);
         Long cycleId = insertGoalCycle(goalId);
-        insertVerification(goalId, cycleId);
-        jdbcTemplate.update("UPDATE verifications SET deleted_at = now()");
+        insertGoalVerification(goalId, cycleId);
+        jdbcTemplate.update("UPDATE goal_verifications SET deleted_at = now()");
 
-        assertThatCode(() -> insertVerification(goalId, cycleId)).doesNotThrowAnyException();
+        assertThatCode(() -> insertGoalVerification(goalId, cycleId)).doesNotThrowAnyException();
     }
 
     @ParameterizedTest(name = "{0}번째")
@@ -157,13 +159,13 @@ class SchemaConstraintTest {
     @DisplayName("인증 사진 순서는 1~3이다")
     void photoSortOrder(int sortOrder) {
         Long goalId = insertGoal(insertRoomMember(insertRoom(), insertMember()), 3, 2);
-        Long verificationId = insertVerification(goalId, insertGoalCycle(goalId));
+        Long verificationId = insertGoalVerification(goalId, insertGoalCycle(goalId));
 
         assertViolates(
-                "ck_verification_photos_sort_order",
+                "ck_goal_verification_photos_sort_order",
                 () ->
                         insert(
-                                "verification_photos",
+                                "goal_verification_photos",
                                 "verification_id, image_url, sort_order",
                                 verificationId,
                                 "1.jpg",
@@ -292,12 +294,12 @@ class SchemaConstraintTest {
         );
     }
 
-    private Long insertVerification(
+    private Long insertGoalVerification(
             Long goalId,
             Long goalCycleId
     ) {
         return insert(
-                "verifications",
+                "goal_verifications",
                 "goal_id, goal_cycle_id, verified_date",
                 goalId,
                 goalCycleId,

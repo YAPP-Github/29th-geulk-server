@@ -1,4 +1,4 @@
-package com.yapp.geulk.verification.domain;
+package com.yapp.geulk.goalverification.domain;
 
 import com.yapp.geulk.global.common.BaseTimeEntity;
 import com.yapp.geulk.goal.domain.Goal;
@@ -21,9 +21,9 @@ import static lombok.AccessLevel.PROTECTED;
 
 @Entity
 @Getter
-@Table(name = "verifications")
+@Table(name = "goal_verifications")
 @NoArgsConstructor(access = PROTECTED)
-public class Verification extends BaseTimeEntity {
+public class GoalVerification extends BaseTimeEntity {
 
     @Id
     @GeneratedValue(strategy = IDENTITY)

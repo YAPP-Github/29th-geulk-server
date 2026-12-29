@@ -37,7 +37,7 @@ description: 서비스 정책의 단일 출처(SOT). 작성 규칙과 도메인�
 | `goalcycle.md` | 개인 주기 계산, 달성과 미달성 판정 |
 | `penaltybattle.md` | 공통 벌칙 설정, 미달성 누적, 카운터 초기화 |
 | `battlewinner.md` | 당첨 판정과 결과 표시 |
-| `verification.md` | 사진 인증 등록, 수정, 삭제 조건과 인증 기록 조회 권한 |
+| `goalverification.md` | 사진 인증 등록, 수정, 삭제 조건과 인증 기록 조회 권한 |
 | `chatmessage.md` | 채팅 메시지 종류, 전송과 삭제, 타임라인 조회 |
 | `chatmessagereaction.md` | 메시지 이모지 반응 |
 | `scratch.md` | 긁기 대상 조건, 기본 긁기, 연속 제한, 받은 긁기 수신함과 읽음 |

@@ -1,10 +1,10 @@
 package com.yapp.geulk.chatmessage.domain;
 
 import com.yapp.geulk.global.common.BaseTimeEntity;
+import com.yapp.geulk.goalverification.domain.GoalVerification;
 import com.yapp.geulk.penaltybattle.domain.PenaltyBattle;
 import com.yapp.geulk.room.domain.Room;
 import com.yapp.geulk.roommember.domain.RoomMember;
-import com.yapp.geulk.verification.domain.Verification;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -75,7 +75,7 @@ public class ChatMessage extends BaseTimeEntity {
 
     @OneToOne(fetch = LAZY)
     @JoinColumn(name = "verification_id")
-    private Verification verification;
+    private GoalVerification verification;
 
     @ManyToOne(fetch = LAZY)
     @JoinColumn(name = "battle_id")

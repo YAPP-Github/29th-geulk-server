@@ -1,4 +1,4 @@
-package com.yapp.geulk.verification.domain;
+package com.yapp.geulk.goalverification.domain;
 
 import com.yapp.geulk.global.common.BaseTimeEntity;
 import jakarta.persistence.Column;
@@ -17,9 +17,9 @@ import static lombok.AccessLevel.PROTECTED;
 
 @Entity
 @Getter
-@Table(name = "verification_photos")
+@Table(name = "goal_verification_photos")
 @NoArgsConstructor(access = PROTECTED)
-public class VerificationPhoto extends BaseTimeEntity {
+public class GoalVerificationPhoto extends BaseTimeEntity {
 
     @Id
     @GeneratedValue(strategy = IDENTITY)
@@ -27,7 +27,7 @@ public class VerificationPhoto extends BaseTimeEntity {
 
     @ManyToOne(fetch = LAZY)
     @JoinColumn(name = "verification_id", nullable = false)
-    private Verification verification;
+    private GoalVerification verification;
 
     @Column(nullable = false)
     private String imageUrl;

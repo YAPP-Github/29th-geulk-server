@@ -15,7 +15,7 @@ paths:
 
 ## 패키지
 
-테이블당 1개로 나눈다. 특별한 이유가 있을 때만 합친다. 인증 사진은 인증 없이 존재할 수 없어 `verification`에 함께 둔다.
+테이블당 1개로 나눈다. 특별한 이유가 있을 때만 합친다. 인증 사진은 인증 없이 존재할 수 없어 `goalverification`에 함께 둔다.
 
 ```
 com.yapp.geulk
@@ -28,7 +28,7 @@ com.yapp.geulk
 ├─ goalcycle/            주기
 ├─ penaltybattle/        벌칙 배틀
 ├─ battlewinner/         벌칙 당첨
-├─ verification/         인증, 인증 사진
+├─ goalverification/     인증, 인증 사진
 ├─ chatmessage/          채팅 메시지
 ├─ chatmessagereaction/  채팅 메시지 이모지 반응
 ├─ scratch/              긁기
