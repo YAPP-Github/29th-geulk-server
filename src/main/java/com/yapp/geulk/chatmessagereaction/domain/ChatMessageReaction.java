@@ -1,7 +1,7 @@
-package com.yapp.geulk.emojireaction.domain;
+package com.yapp.geulk.chatmessagereaction.domain;
 
+import com.yapp.geulk.chatmessage.domain.ChatMessage;
 import com.yapp.geulk.global.common.BaseTimeEntity;
-import com.yapp.geulk.message.domain.Message;
 import com.yapp.geulk.roommember.domain.RoomMember;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,9 +21,9 @@ import static lombok.AccessLevel.PROTECTED;
 
 @Entity
 @Getter
-@Table(name = "emoji_reactions")
+@Table(name = "chat_message_reactions")
 @NoArgsConstructor(access = PROTECTED)
-public class EmojiReaction extends BaseTimeEntity {
+public class ChatMessageReaction extends BaseTimeEntity {
 
     @Id
     @GeneratedValue(strategy = IDENTITY)
@@ -31,7 +31,7 @@ public class EmojiReaction extends BaseTimeEntity {
 
     @ManyToOne(fetch = LAZY)
     @JoinColumn(name = "message_id", nullable = false)
-    private Message message;
+    private ChatMessage message;
 
     @ManyToOne(fetch = LAZY)
     @JoinColumn(name = "room_member_id", nullable = false)

@@ -27,14 +27,14 @@ paths:
 - 상태, 회차 같은 초기값은 팩토리가 정한다. 현재 시각은 인자로 받는다
 
 ```java
-public static InviteLink create(
-        Room room,
-        String code
+public static Block create(
+        Member blocker,
+        Member blocked
 ) {
-    InviteLink inviteLink = new InviteLink();
-    inviteLink.room = room;
-    inviteLink.code = code;
-    return inviteLink;
+    Block block = new Block();
+    block.blocker = blocker;
+    block.blocked = blocked;
+    return block;
 }
 ```
 

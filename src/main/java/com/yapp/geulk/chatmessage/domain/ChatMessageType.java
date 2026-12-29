@@ -1,6 +1,6 @@
-package com.yapp.geulk.message.domain;
+package com.yapp.geulk.chatmessage.domain;
 
-public enum MessageType {
+public enum ChatMessageType {
     TEXT,
     PHOTO,
     DRAWING,

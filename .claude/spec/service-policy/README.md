@@ -31,16 +31,15 @@ description: 서비스 정책의 단일 출처(SOT). 작성 규칙과 도메인�
 | `member.md` | 닉네임 온보딩, 로그아웃, 회원 탈퇴, 마이 |
 | `socialaccount.md` | 소셜 로그인, 계정 식별, 가입 순서 |
 | `termsagreement.md` | 필수 약관 동의와 기록 |
-| `room.md` | 방 생성, 폐쇄, 목표 현황, 홈과 내 방 목록 |
+| `room.md` | 방 생성, 초대 링크, 폐쇄, 목표 현황, 홈과 내 방 목록 |
 | `roommember.md` | 정원과 참여, 목표 미등록 멤버 권한, 탈퇴와 재참여, 방장 위임 |
-| `invitelink.md` | 초대 링크 공유, 무효, 링크로 들어왔을 때 |
 | `goal.md` | 목표 등록 조건 |
 | `goalcycle.md` | 개인 주기 계산, 달성과 미달성 판정 |
 | `penaltybattle.md` | 공통 벌칙 설정, 미달성 누적, 카운터 초기화 |
 | `battlewinner.md` | 당첨 판정과 결과 표시 |
 | `verification.md` | 사진 인증 등록, 수정, 삭제 조건과 인증 기록 조회 권한 |
-| `message.md` | 채팅 메시지 종류, 전송과 삭제, 타임라인 조회 |
-| `emojireaction.md` | 메시지 이모지 반응 |
+| `chatmessage.md` | 채팅 메시지 종류, 전송과 삭제, 타임라인 조회 |
+| `chatmessagereaction.md` | 메시지 이모지 반응 |
 | `scratch.md` | 긁기 대상 조건, 기본 긁기, 연속 제한, 받은 긁기 수신함과 읽음 |
 | `devicetoken.md` | 기기의 푸시 연결 |
 | `notification.md` | 유형별 푸시 대상과 중복 방지 |

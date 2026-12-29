@@ -1,8 +1,8 @@
 package com.yapp.geulk.scratch.domain;
 
+import com.yapp.geulk.chatmessage.domain.ChatMessage;
 import com.yapp.geulk.global.common.BaseTimeEntity;
 import com.yapp.geulk.goal.domain.Goal;
-import com.yapp.geulk.message.domain.Message;
 import com.yapp.geulk.roommember.domain.RoomMember;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -32,7 +32,7 @@ public class Scratch extends BaseTimeEntity {
 
     @OneToOne(fetch = LAZY)
     @JoinColumn(name = "message_id", nullable = false)
-    private Message message;
+    private ChatMessage message;
 
     @ManyToOne(fetch = LAZY)
     @JoinColumn(name = "sender_id", nullable = false)

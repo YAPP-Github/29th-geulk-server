@@ -4,6 +4,7 @@ import com.yapp.geulk.TestcontainersConfiguration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.UUID;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -54,22 +55,11 @@ class SchemaConstraintTest {
     }
 
     @Test
-    @DisplayName("방의 유효한 초대 링크는 1개다")
-    void activeInviteLink() {
-        Long roomId = insertRoom();
-        insertInviteLink(roomId, "first");
+    @DisplayName("초대 코드는 방끼리 겹칠 수 없다")
+    void inviteCode() {
+        insertRoom("same", null, null);
 
-        assertViolates("uk_invite_links_active_room", () -> insertInviteLink(roomId, "second"));
-    }
-
-    @Test
-    @DisplayName("무효가 된 초대 링크가 있으면 새로 만들 수 있다")
-    void revokedInviteLink() {
-        Long roomId = insertRoom();
-        insertInviteLink(roomId, "first");
-        jdbcTemplate.update("UPDATE invite_links SET revoked_at = now()");
-
-        assertThatCode(() -> insertInviteLink(roomId, "second")).doesNotThrowAnyException();
+        assertViolates("uk_rooms_invite_code", () -> insertRoom("same", null, null));
     }
 
     @Test
@@ -184,16 +174,16 @@ class SchemaConstraintTest {
 
     @Test
     @DisplayName("같은 메시지에 같은 이모지로 두 번 반응할 수 없다")
-    void emojiReaction() {
+    void chatMessageReaction() {
         Long roomId = insertRoom();
         Long roomMemberId = insertRoomMember(roomId, insertMember());
-        Long messageId = insertMessage(roomId, roomMemberId);
-        insertEmojiReaction(messageId, roomMemberId, "HEART");
-        insertEmojiReaction(messageId, roomMemberId, "LAUGH");
+        Long messageId = insertChatMessage(roomId, roomMemberId);
+        insertChatMessageReaction(messageId, roomMemberId, "HEART");
+        insertChatMessageReaction(messageId, roomMemberId, "LAUGH");
 
         assertViolates(
-                "uk_emoji_reactions_message_room_member_emoji_type",
-                () -> insertEmojiReaction(messageId, roomMemberId, "HEART")
+                "uk_chat_message_reactions_message_room_member_emoji_type",
+                () -> insertChatMessageReaction(messageId, roomMemberId, "HEART")
         );
     }
 
@@ -204,7 +194,7 @@ class SchemaConstraintTest {
         Long senderId = insertRoomMember(roomId, insertMember());
         Long receiverId = insertRoomMember(roomId, insertMember());
         Long goalId = insertGoal(receiverId, 3, 2);
-        Long messageId = insertMessage(roomId, senderId);
+        Long messageId = insertChatMessage(roomId, senderId);
         insertScratch(messageId, senderId, receiverId, goalId);
 
         assertViolates(
@@ -238,10 +228,19 @@ class SchemaConstraintTest {
             String penaltyContent,
             Integer penaltyThreshold
     ) {
+        return insertRoom(UUID.randomUUID().toString(), penaltyContent, penaltyThreshold);
+    }
+
+    private Long insertRoom(
+            String inviteCode,
+            String penaltyContent,
+            Integer penaltyThreshold
+    ) {
         return insert(
                 "rooms",
-                "name, status, penalty_content, penalty_threshold",
+                "name, invite_code, status, penalty_content, penalty_threshold",
                 "방",
+                inviteCode,
                 "ACTIVE",
                 penaltyContent,
                 penaltyThreshold
@@ -262,13 +261,6 @@ class SchemaConstraintTest {
                 NOW,
                 true
         );
-    }
-
-    private Long insertInviteLink(
-            Long roomId,
-            String code
-    ) {
-        return insert("invite_links", "room_id, code", roomId, code);
     }
 
     private Long insertGoal(
@@ -313,22 +305,27 @@ class SchemaConstraintTest {
         );
     }
 
-    private Long insertMessage(
+    private Long insertChatMessage(
             Long roomId,
             Long senderId
     ) {
         return insert(
-                "messages", "room_id, sender_id, type, content", roomId, senderId, "TEXT", "안녕"
+                "chat_messages",
+                "room_id, sender_id, type, content",
+                roomId,
+                senderId,
+                "TEXT",
+                "안녕"
         );
     }
 
-    private Long insertEmojiReaction(
+    private Long insertChatMessageReaction(
             Long messageId,
             Long roomMemberId,
             String emojiType
     ) {
         return insert(
-                "emoji_reactions",
+                "chat_message_reactions",
                 "message_id, room_member_id, emoji_type",
                 messageId,
                 roomMemberId,

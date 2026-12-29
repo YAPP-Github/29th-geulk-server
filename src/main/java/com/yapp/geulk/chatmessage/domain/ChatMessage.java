@@ -1,4 +1,4 @@
-package com.yapp.geulk.message.domain;
+package com.yapp.geulk.chatmessage.domain;
 
 import com.yapp.geulk.global.common.BaseTimeEntity;
 import com.yapp.geulk.penaltybattle.domain.PenaltyBattle;
@@ -25,9 +25,9 @@ import static lombok.AccessLevel.PROTECTED;
 
 @Entity
 @Getter
-@Table(name = "messages")
+@Table(name = "chat_messages")
 @NoArgsConstructor(access = PROTECTED)
-public class Message extends BaseTimeEntity {
+public class ChatMessage extends BaseTimeEntity {
 
     @Id
     @GeneratedValue(strategy = IDENTITY)
@@ -43,7 +43,7 @@ public class Message extends BaseTimeEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private MessageType type;
+    private ChatMessageType type;
 
     @Column
     private String content;
@@ -59,7 +59,7 @@ public class Message extends BaseTimeEntity {
 
     @ManyToOne(fetch = LAZY)
     @JoinColumn(name = "anchor_message_id")
-    private Message anchorMessage;
+    private ChatMessage anchorMessage;
 
     @Column(name = "offset_x")
     private Double offsetX;

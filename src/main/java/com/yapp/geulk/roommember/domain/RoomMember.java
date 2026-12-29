@@ -1,5 +1,6 @@
 package com.yapp.geulk.roommember.domain;
 
+import com.yapp.geulk.chatmessage.domain.ChatMessage;
 import com.yapp.geulk.global.common.BaseTimeEntity;
 import com.yapp.geulk.member.domain.Member;
 import com.yapp.geulk.room.domain.Room;
@@ -54,4 +55,8 @@ public class RoomMember extends BaseTimeEntity {
 
     @Column(nullable = false)
     private boolean chatPushEnabled;
+
+    @ManyToOne(fetch = LAZY)
+    @JoinColumn(name = "last_read_message_id")
+    private ChatMessage lastReadMessage;
 }

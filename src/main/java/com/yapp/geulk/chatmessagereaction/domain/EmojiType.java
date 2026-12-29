@@ -1,4 +1,4 @@
-package com.yapp.geulk.emojireaction.domain;
+package com.yapp.geulk.chatmessagereaction.domain;
 
 public enum EmojiType {
     HEART,

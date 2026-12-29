@@ -31,6 +31,9 @@ public class Room extends BaseTimeEntity {
     @Column
     private String imageUrl;
 
+    @Column(nullable = false)
+    private String inviteCode;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private RoomStatus status;

@@ -24,14 +24,13 @@ com.yapp.geulk
 ├─ termsagreement/       약관 동의
 ├─ room/                 방
 ├─ roommember/           방 멤버
-├─ invitelink/           초대 링크
 ├─ goal/                 목표
 ├─ goalcycle/            주기
 ├─ penaltybattle/        벌칙 배틀
 ├─ battlewinner/         벌칙 당첨
 ├─ verification/         인증, 인증 사진
-├─ message/              채팅 메시지
-├─ emojireaction/        이모지 반응
+├─ chatmessage/          채팅 메시지
+├─ chatmessagereaction/  채팅 메시지 이모지 반응
 ├─ scratch/              긁기
 ├─ devicetoken/          기기 토큰
 ├─ notification/         알림
