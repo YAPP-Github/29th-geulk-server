@@ -1,5 +1,5 @@
 ---
-description: 모든 Java 소스에 적용되는 공통 규칙. 레이어, 객체 설계, Lombok, null, 에러 처리, 시간, 포맷
+description: 모든 Java 소스에 적용되는 공통 규칙. 레이어, 객체 설계, Lombok, 에러 처리, 시간, 포맷
 paths:
   - "src/**/*.java"
 ---
@@ -15,12 +15,8 @@ paths:
 
 ## Lombok
 
-- `@Getter`, `@RequiredArgsConstructor`, `@NoArgsConstructor(access = AccessLevel.PROTECTED)`만 쓴다
+- `@Getter`, `@RequiredArgsConstructor`, `@NoArgsConstructor(access = PROTECTED)`만 쓴다
 - `@Setter`, `@Data`를 비롯한 나머지는 쓰지 않는다. 로거는 `LoggerFactory.getLogger`로 직접 선언한다
-
-## null
-
-- null이 될 수 있는 필드, 파라미터, 반환값에 `@Nullable`(`org.jspecify.annotations.Nullable`)을 붙인다
 
 ## 에러 처리
 
@@ -38,8 +34,8 @@ throw new RestApiException(ErrorCode.ROOM_NOT_FOUND);
 
 ## 날짜와 시각
 
-- 시각은 UTC `Instant`, 날짜(인증일, 주기 시작일과 종료일)는 `LocalDate`로 다룬다
-- 오늘 날짜와 자정 경계는 Asia/Seoul 기준이다. `LocalDate.now()`나 `ZoneId`를 직접 쓰지 말고 `KoreanTime`을 주입받아 쓴다
+- 시각은 `LocalDateTime`, 날짜(인증일, 주기 시작일과 종료일)는 `LocalDate`로 다룬다. 둘 다 한국 시간이다
+- 현재 시각과 오늘 날짜는 `KoreanTime`을 주입받아 `now()`, `today()`로 구한다. `LocalDateTime.now()`와 `LocalDate.now()`는 서버 시간대를 따르므로 직접 쓰지 않는다
 
 ## 설정
 
@@ -60,6 +56,8 @@ throw new RestApiException(ErrorCode.ROOM_NOT_FOUND);
 - 메서드, 생성자, record 선언의 파라미터가 2개 이상이면 줄마다 하나씩 쓰고 닫는 괄호는 단독 줄에 둔다. 1개면 한 줄에 쓴다
 - 호출부는 인자가 한 줄에 들어가면 그대로 쓴다. 여는 괄호 바로 뒤에서 줄이 바뀌면 닫는 괄호를 단독 줄에 둔다
 - 람다 파라미터는 이 규칙의 대상이 아니다
+- 필드의 어노테이션은 필드와 다른 줄에 둔다
+- static import는 일반 import 아래에 두고, 와일드카드(`*`)를 쓰지 않는다
 - 이 규칙들도 `spotlessApply`가 맞춘다 (`gradle/java-line-breaks.gradle`). 파라미터 사이에 주석이 있는 선언은 건너뛴다
 
 ```java

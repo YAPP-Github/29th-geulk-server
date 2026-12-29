@@ -15,20 +15,32 @@ paths:
 
 ## 패키지
 
-도메인별로 나눈다. 아직 없는 패키지는 그 도메인을 처음 구현하는 이슈에서 만든다.
+테이블당 1개로 나눈다. 특별한 이유가 있을 때만 합친다. 인증 사진은 인증 없이 존재할 수 없어 `goalverification`에 함께 둔다.
 
 ```
 com.yapp.geulk
-├─ member/        회원, 소셜 계정
-├─ room/          방, 방 멤버, 초대 링크
-├─ goal/          목표, 주기
-├─ verification/  인증, 인증 사진
-├─ message/       채팅 메시지, 이모지 반응
-├─ scratch/       긁기
-├─ battle/        벌칙 배틀, 당첨
-├─ notification/  알림, 알림 설정, 기기 토큰
-└─ global/        config, error, response, auth, common
+├─ member/               회원
+├─ socialaccount/        소셜 계정
+├─ termsagreement/       약관 동의
+├─ room/                 방
+├─ roommember/           방 멤버
+├─ goal/                 목표
+├─ goalcycle/            주기
+├─ penaltybattle/        벌칙 배틀
+├─ battlewinner/         벌칙 당첨
+├─ goalverification/     인증, 인증 사진
+├─ chatmessage/          채팅 메시지
+├─ chatmessagereaction/  채팅 메시지 이모지 반응
+├─ scratch/              긁기
+├─ devicetoken/          기기 토큰
+├─ notification/         알림
+├─ notificationsetting/  알림 설정
+├─ report/               신고
+├─ block/                차단
+└─ global/               config, error, response, auth, common
 ```
 
+- 패키지 이름은 소문자를 붙여 쓴다 (`roommember`). 대문자나 밑줄을 넣지 않는다
 - 도메인 패키지 안은 `controller`, `service`, `repository`, `domain`, `dto`로 나눈다
+- enum은 그 값을 쓰는 엔티티와 같은 패키지에 둔다
 - `global`에는 여러 도메인이 함께 쓰는 코드만 둔다

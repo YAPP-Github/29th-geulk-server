@@ -1,6 +1,7 @@
-// google-java-format에 없는 줄바꿈 규칙 두 가지를 그 결과에 덧입힌다.
+// google-java-format에 없는 줄바꿈 규칙 세 가지를 그 결과에 덧입힌다.
 // 1. 메서드, 생성자, record 선언의 파라미터가 2개 이상이면 줄마다 하나씩 둔다. 람다는 건드리지 않는다
 // 2. 여는 괄호 바로 뒤에서 줄이 바뀌면 닫는 괄호를 단독 줄에 둔다. 선언과 호출 모두 해당한다
+// 3. 필드의 어노테이션은 필드와 다른 줄에 둔다
 
 import java.util.regex.Pattern
 
@@ -8,7 +9,7 @@ import java.util.regex.Pattern
 class JavaLineBreaks {
 
 	static String apply(String source) {
-		return isolateClosingParentheses(breakDeclarationParameters(source))
+		return isolateClosingParentheses(breakDeclarationParameters(breakFieldAnnotations(source)))
 	}
 
 	// 문자열과 주석 안의 괄호, 쉼표를 구조로 오해하지 않도록 같은 길이로 가린다
@@ -16,6 +17,7 @@ class JavaLineBreaks {
 	static final HEADER = Pattern.compile(/(?m)^( *)(?:[\w@.<>\[\],?&]+\s+)*\w+(?:<[^(){};=]*>)?\(/)
 	static final PARAMETER = Pattern.compile(/(?s)(?:(?:final|@[\w.]+(?:\((?:[^()]|\([^()]*\))*\))?)\s+)*(?!new\b|return\b)[\w.]+(?:<.*>)?(?:\[\])*(?:\.\.\.)?\s+\w+/)
 	static final TAIL = Pattern.compile(/\s*(?:throws\b|implements\b|\{|;)/)
+	static final FIELD_ANNOTATIONS = Pattern.compile(/(?m)^( +)((?:@[\w.]+ )+)(?=(?:private|protected|public)\b)/)
 	static final COMMENT_MARK = '\u0001'
 	static final INLINE = 'inline'
 
@@ -29,6 +31,22 @@ class JavaLineBreaks {
 			}
 		}
 		return masked.toString()
+	}
+
+	private static String breakFieldAnnotations(String source) {
+		def code = mask(source)
+		def out = new StringBuilder()
+		int copied = 0
+		def matcher = FIELD_ANNOTATIONS.matcher(code)
+		while (matcher.find()) {
+			def indent = matcher.group(1)
+			out.append(source, copied, matcher.start())
+			matcher.group(2).trim().split(' ').each { out.append(indent).append(it).append('\n') }
+			out.append(indent)
+			copied = matcher.end()
+		}
+		out.append(source, copied, source.length())
+		return out.toString()
 	}
 
 	private static String breakDeclarationParameters(String source) {
