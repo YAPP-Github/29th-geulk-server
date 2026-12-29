@@ -58,11 +58,16 @@ tasks.register('integrationTest', Test) {
 	shouldRunAfter tasks.named('test')
 }
 
+apply from: 'gradle/java-line-breaks.gradle'
+
 spotless {
 	java {
 		// Gradle을 띄우는 JDK에 따라 기본 버전이 달라져(17이면 1.x, 21이면 2.x) 로컬과 CI 포맷이 어긋나지 않게 고정한다
-		googleJavaFormat('1.28.0')
+		googleJavaFormat('1.28.0').aosp()
 		removeUnusedImports()
+		custom 'javaLineBreaks', applyJavaLineBreaks
+		// 위 규칙 스크립트를 고치면 이 숫자를 올려야 기존 캐시가 무효가 된다
+		bumpThisNumberIfACustomStepChanges(2)
 	}
 }
 

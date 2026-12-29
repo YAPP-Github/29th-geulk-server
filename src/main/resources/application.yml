@@ -7,3 +7,7 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+
+springdoc:
+  default-produces-media-type: application/json
+  paths-to-match: /api/**

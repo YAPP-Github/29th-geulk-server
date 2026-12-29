@@ -5,16 +5,24 @@ title: "fix: "
 labels: Fix
 ---
 
-## 이슈 내용
+## Issue
 
 <!-- 어떤 상황에서 무엇이 잘못되는지, 기대한 동작은 무엇인지 -->
 
-## 재현 방법
+<br>
+
+## Reproduction
 
 1. 
 
-## 작업 내용
+<br>
+
+## Tasks
 
 - [ ] 
 
-## 첨부 파일
+<br>
+
+## Related Specs
+
+<!-- 기능명세서 ID, 와이어프레임 ID, 선행 이슈, 로그 -->
