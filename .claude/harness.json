@@ -55,7 +55,7 @@
     "resultsDir": "build/test-results/test",
     "requiresDocker": false
   },
-  "reviewBot": "github-actions[bot]",
+  "reviewBot": "coderabbitai[bot]",
   "pipeline": {
     "stages": [
       "open-issue",

@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: ko-KR
+
+reviews:
+  auto_review:
+    # push마다 다시 리뷰하지 않는다. 필요하면 PR에 `@coderabbitai review` 댓글을 단다
+    auto_incremental_review: false
+    # 기본 브랜치(main)는 항상 포함된다
+    base_branches:
+      - dev
+  path_instructions:
+    - path: "**"
+      instructions: |
+        - 코멘트 앞에 꼬리표를 붙인다: `[필수]` 반영해야 머지, `[제안]` 작성자가 결정, `[질문]` 의도 확인
+        - 버그, 보안, 데이터 정합성, 동시성, 쿼리 성능 순으로 본다
+        - 포맷은 CI가 검사하므로 지적하지 않는다
+
+knowledge_base:
+  code_guidelines:
+    # .claude/rules는 자동으로 읽는다. 그 밖의 위치에 있는 문서만 적는다
+    filePatterns:
+      - files: .claude/spec/test-convention.md
+        applyTo: src/test/**
