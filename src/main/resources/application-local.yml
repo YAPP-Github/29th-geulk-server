@@ -3,3 +3,12 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/geulk}
     username: ${DB_USERNAME:geulk}
     password: ${DB_PASSWORD:geulk}
+
+jwt:
+  secret: ${JWT_SECRET:Z2V1bGstbG9jYWwtb25seS1zZWNyZXQtZG8tbm90LXVzZS1lbHNld2hlcmU=}
+
+social-login:
+  apple:
+    audiences: ${APPLE_AUDIENCES:team.nodelayjiyeon.Geulk}
+  kakao:
+    audiences: ${KAKAO_AUDIENCES:local-kakao-native-app-key}

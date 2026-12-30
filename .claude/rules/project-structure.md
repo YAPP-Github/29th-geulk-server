@@ -15,7 +15,7 @@ paths:
 
 ## 패키지
 
-테이블당 1개로 나눈다. 특별한 이유가 있을 때만 합친다. 인증 사진은 인증 없이 존재할 수 없어 `goalverification`에 함께 둔다.
+테이블당 1개로 나눈다. 특별한 이유가 있을 때만 합친다. 인증 사진은 인증 없이 존재할 수 없어 `goalverification`에 함께 둔다. 로그인은 자기 테이블이 없고 refresh 토큰은 로그인 없이 존재할 수 없어 `auth`에 함께 둔다.
 
 ```
 com.yapp.geulk
@@ -37,10 +37,15 @@ com.yapp.geulk
 ├─ notificationsetting/  알림 설정
 ├─ report/               신고
 ├─ block/                차단
-└─ global/               config, error, response, auth, common
+├─ auth/                 로그인, 토큰 재발급, refresh 토큰
+└─ global/               config, properties, error, response, auth, common
 ```
 
 - 패키지 이름은 소문자를 붙여 쓴다 (`roommember`). 대문자나 밑줄을 넣지 않는다
-- 도메인 패키지 안은 `controller`, `service`, `repository`, `domain`, `dto`로 나눈다
+- 도메인 패키지 안은 `controller`, `service`, `repository`, `domain`, `dto`로 나눈다. `dto`는 다시 `request`, `response`, `internal`로 나눈다
+- 아래 두 패키지는 넣을 클래스가 생길 때만 만든다
+  - `infra`: 외부 시스템과 통신하는 코드 (`SocialTokenVerifier`)
+  - `support`: 외부 통신과 DB 없이 입력만으로 동작하는 보조 코드 (`AccessTokenProvider`, `RefreshTokenProvider`)
 - enum은 그 값을 쓰는 엔티티와 같은 패키지에 둔다
 - `global`에는 여러 도메인이 함께 쓰는 코드만 둔다
+- `@ConfigurationProperties` 클래스는 쓰는 도메인과 관계없이 `global/properties`에 모은다

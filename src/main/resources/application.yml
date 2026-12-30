@@ -11,3 +11,15 @@ spring:
 springdoc:
   default-produces-media-type: application/json
   paths-to-match: /api/**
+
+jwt:
+  access-token-ttl: 1h
+  refresh-token-ttl: 30d
+
+social-login:
+  apple:
+    issuer: https://appleid.apple.com
+    jwk-set-url: https://appleid.apple.com/auth/keys
+  kakao:
+    issuer: https://kauth.kakao.com
+    jwk-set-url: https://kauth.kakao.com/.well-known/jwks.json
