@@ -10,6 +10,7 @@ paths:
 
 - RESTful 규칙을 따르고, 경로는 복수 명사와 kebab-case로 쓴다
 - 버전은 경로로 구분한다 (`/api/v1/rooms`)
+- 클래스의 어노테이션은 `@RequestMapping`을 클래스 선언 바로 위에 둔다
 
 ## 응답
 
@@ -32,8 +33,8 @@ paths:
 
 ```java
 @RestController
-@RequestMapping("/api/v1/rooms")
 @RequiredArgsConstructor
+@RequestMapping("/api/v1/rooms")
 public class RoomController {
 
     private final RoomService roomService;
