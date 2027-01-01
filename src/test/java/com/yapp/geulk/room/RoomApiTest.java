@@ -26,6 +26,8 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import static com.yapp.geulk.global.error.ErrorCode.AUTH_UNAUTHORIZED;
+import static com.yapp.geulk.global.error.ErrorCode.COMMON_INVALID_REQUEST;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -121,7 +123,7 @@ class RoomApiTest {
     })
     @DisplayName("이름이 없거나 공백뿐이거나 21자면 400을 반환한다")
     void invalidName(String body) throws Exception {
-        assertError(createRoom(body), ErrorCode.COMMON_INVALID_REQUEST);
+        assertError(createRoom(body), COMMON_INVALID_REQUEST);
     }
 
     @ParameterizedTest(name = "{0}회")
@@ -133,7 +135,7 @@ class RoomApiTest {
                         .formatted(penaltyThreshold)
         );
 
-        assertError(response, ErrorCode.COMMON_INVALID_REQUEST);
+        assertError(response, COMMON_INVALID_REQUEST);
     }
 
     @Test
@@ -144,7 +146,7 @@ class RoomApiTest {
                         .formatted("가".repeat(51))
         );
 
-        assertError(response, ErrorCode.COMMON_INVALID_REQUEST);
+        assertError(response, COMMON_INVALID_REQUEST);
     }
 
     @ParameterizedTest(name = "{0}")
@@ -156,13 +158,13 @@ class RoomApiTest {
     })
     @DisplayName("벌칙 내용과 발동 기준 중 하나만 있거나 내용이 공백뿐이면 400을 반환한다")
     void unpairedPenalty(String body) throws Exception {
-        assertError(createRoom(body), ErrorCode.COMMON_INVALID_REQUEST);
+        assertError(createRoom(body), COMMON_INVALID_REQUEST);
     }
 
     @Test
     @DisplayName("access 토큰이 없으면 401을 반환한다")
     void unauthorized() throws Exception {
-        assertError(perform(createRoomRequest("{\"name\": \"운동방\"}")), ErrorCode.AUTH_UNAUTHORIZED);
+        assertError(perform(createRoomRequest("{\"name\": \"운동방\"}")), AUTH_UNAUTHORIZED);
     }
 
     private MockHttpServletResponse createRoom(String body) throws Exception {
