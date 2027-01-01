@@ -59,4 +59,19 @@ public class RoomMember extends BaseTimeEntity {
     @ManyToOne(fetch = LAZY)
     @JoinColumn(name = "last_read_message_id")
     private ChatMessage lastReadMessage;
+
+    public static RoomMember createHost(
+            Room room,
+            Member member,
+            LocalDateTime now
+    ) {
+        RoomMember roomMember = new RoomMember();
+        roomMember.room = room;
+        roomMember.member = member;
+        roomMember.role = RoomMemberRole.HOST;
+        roomMember.status = RoomMemberStatus.JOINED;
+        roomMember.joinedAt = now;
+        roomMember.chatPushEnabled = true;
+        return roomMember;
+    }
 }

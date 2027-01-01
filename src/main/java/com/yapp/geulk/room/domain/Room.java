@@ -46,4 +46,23 @@ public class Room extends BaseTimeEntity {
 
     @Column
     private LocalDateTime closedAt;
+
+    public static Room create(
+            String name,
+            String inviteCode,
+            String penaltyContent,
+            Integer penaltyThreshold
+    ) {
+        Room room = new Room();
+        room.name = name.strip();
+        room.inviteCode = inviteCode;
+        room.status = RoomStatus.ACTIVE;
+        room.penaltyContent = penaltyContent == null ? null : penaltyContent.strip();
+        room.penaltyThreshold = penaltyThreshold;
+        return room;
+    }
+
+    public boolean hasPenalty() {
+        return penaltyContent != null;
+    }
 }
