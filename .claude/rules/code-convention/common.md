@@ -92,6 +92,7 @@ refreshTokenRepository.save(
 
 - 필드의 어노테이션은 필드와 다른 줄에 둔다. 메서드 파라미터의 어노테이션은 같은 줄에 둔다 (`@Valid @RequestBody LoginRequest request`). DTO record의 필드는 `dto.md`를 따른다
 - static import는 일반 import 아래에 한 줄 띄우고 둔다. 와일드카드(`*`)를 쓰지 않는다
+- `HttpStatus`와 `ErrorCode` 상수는 static import로 쓴다 (`CREATED`, `AUTH_UNAUTHORIZED`)
 
 ### 빈 줄
 

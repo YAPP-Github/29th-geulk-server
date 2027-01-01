@@ -23,6 +23,8 @@ import static lombok.AccessLevel.PROTECTED;
 @NoArgsConstructor(access = PROTECTED)
 public class PenaltyBattle extends BaseTimeEntity {
 
+    private static final int FIRST_BATTLE_NO = 1;
+
     @Id
     @GeneratedValue(strategy = IDENTITY)
     private Long id;
@@ -39,4 +41,15 @@ public class PenaltyBattle extends BaseTimeEntity {
 
     @Column
     private LocalDateTime endedAt;
+
+    public static PenaltyBattle createFirst(
+            Room room,
+            LocalDateTime now
+    ) {
+        PenaltyBattle penaltyBattle = new PenaltyBattle();
+        penaltyBattle.room = room;
+        penaltyBattle.battleNo = FIRST_BATTLE_NO;
+        penaltyBattle.startedAt = now;
+        return penaltyBattle;
+    }
 }
