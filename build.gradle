@@ -21,6 +21,7 @@ repositories {
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'org.springframework.boot:spring-boot-starter-flyway'
+	implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-resource-server'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 	implementation 'org.flywaydb:flyway-database-postgresql'
@@ -30,6 +31,7 @@ dependencies {
 	annotationProcessor 'org.projectlombok:lombok'
 	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-flyway-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
@@ -58,18 +60,10 @@ tasks.register('integrationTest', Test) {
 	shouldRunAfter tasks.named('test')
 }
 
-apply from: 'gradle/java-line-breaks.gradle'
-
+// 코드 모양은 도구로 강제하지 않는다. 기준은 .claude/rules/code-convention/common.md에 있다
 spotless {
 	java {
-		// Gradle을 띄우는 JDK에 따라 기본 버전이 달라져(17이면 1.x, 21이면 2.x) 로컬과 CI 포맷이 어긋나지 않게 고정한다
-		googleJavaFormat('1.28.0').aosp()
 		removeUnusedImports()
-		// 일반 import 다음에 static import를 둔다
-		importOrder('', '\\#')
-		custom 'javaLineBreaks', applyJavaLineBreaks
-		// 위 규칙 스크립트를 고치면 이 숫자를 올려야 기존 캐시가 무효가 된다
-		bumpThisNumberIfACustomStepChanges(3)
 	}
 }
 

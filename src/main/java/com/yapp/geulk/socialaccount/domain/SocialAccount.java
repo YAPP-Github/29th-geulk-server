@@ -38,4 +38,16 @@ public class SocialAccount extends BaseTimeEntity {
 
     @Column(nullable = false)
     private String providerUserId;
+
+    public static SocialAccount create(
+            Member member,
+            SocialProvider provider,
+            String providerUserId
+    ) {
+        SocialAccount socialAccount = new SocialAccount();
+        socialAccount.member = member;
+        socialAccount.provider = provider;
+        socialAccount.providerUserId = providerUserId;
+        return socialAccount;
+    }
 }

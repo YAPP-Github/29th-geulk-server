@@ -12,7 +12,7 @@
 ## 빌드 & 실행
 
 ```bash
-./gradlew build -x test                # 컴파일, 포맷 검사 (테스트 제외)
+./gradlew build -x test                # 컴파일, 안 쓰는 import 검사 (테스트 제외)
 .claude/scripts/harness run-tests      # 단위 테스트 (결과 집계)
 ./gradlew integrationTest              # 통합 테스트 (Docker 필요)
 ./gradlew bootTestRun                  # 로컬 실행 (Testcontainers로 PostgreSQL을 띄운다)
