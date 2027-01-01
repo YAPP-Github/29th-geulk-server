@@ -45,7 +45,8 @@ s3Storage.deleteFile(chatMessage.getImageKey());
 ## 앱 개발자가 알아야 할 것
 
 - HEIC는 받지 않는다. JPEG로 바꿔 올린다
-- URL을 요청할 때 보낸 형식, 용량과 실제 파일이 다르면 S3가 403으로 거절한다
+- 업로드할 때의 `Content-Type`, `Content-Length`가 URL을 요청할 때 보낸 값과 다르면 S3가 403으로 거절한다
+- 서버와 S3는 파일 내용이 실제로 그 형식인지 검사하지 않는다. 앱이 파일에 맞는 `Content-Type`을 보내야 한다
 - 조회 URL은 받을 때마다 달라진다. 이미지 캐시는 URL이 아니라 `?` 앞의 경로를 기준으로 잡는다
 
 ## 로컬, 테스트
