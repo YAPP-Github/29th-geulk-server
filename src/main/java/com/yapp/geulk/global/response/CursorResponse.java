@@ -3,12 +3,14 @@ package com.yapp.geulk.global.response;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.function.Function;
-import lombok.AccessLevel;
 import lombok.Builder;
 
-@Builder(access = AccessLevel.PRIVATE)
+import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
+import static lombok.AccessLevel.PRIVATE;
+
+@Builder(access = PRIVATE)
 public record CursorResponse<T>(
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+        @Schema(requiredMode = REQUIRED)
         List<T> items,
 
         @Schema(description = "다음 페이지 요청에 넣을 값. 다음 페이지가 없으면 null")

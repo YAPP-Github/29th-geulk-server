@@ -4,7 +4,6 @@ import com.yapp.geulk.S3MockConfiguration;
 import com.yapp.geulk.global.common.KoreanTime;
 import com.yapp.geulk.global.config.S3Config;
 import com.yapp.geulk.global.config.TimeConfig;
-import com.yapp.geulk.global.error.ErrorCode;
 import com.yapp.geulk.global.error.RestApiException;
 import java.io.IOException;
 import java.net.URI;
@@ -19,6 +18,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import static com.yapp.geulk.global.error.ErrorCode.FILE_NOT_UPLOADED;
+import static com.yapp.geulk.global.s3.S3FileCategory.CHAT_PHOTO;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -74,11 +75,11 @@ class S3StorageIntegrationTest {
     }
 
     private S3UploadUrl createUploadUrl() {
-        return s3Storage.createUploadUrl(S3FileCategory.CHAT_PHOTO, MEMBER_ID, "image/jpeg", PHOTO.length);
+        return s3Storage.createUploadUrl(CHAT_PHOTO, MEMBER_ID, "image/jpeg", PHOTO.length);
     }
 
     private void validateUploaded(String key) {
-        s3Storage.validateUploaded(S3FileCategory.CHAT_PHOTO, MEMBER_ID, key);
+        s3Storage.validateUploaded(CHAT_PHOTO, MEMBER_ID, key);
     }
 
     private HttpResponse<byte[]> download(String key) throws IOException, InterruptedException {
@@ -90,6 +91,6 @@ class S3StorageIntegrationTest {
         assertThatThrownBy(() -> validateUploaded(key))
                 .isInstanceOf(RestApiException.class)
                 .extracting("errorCode")
-                .isEqualTo(ErrorCode.FILE_NOT_UPLOADED);
+                .isEqualTo(FILE_NOT_UPLOADED);
     }
 }

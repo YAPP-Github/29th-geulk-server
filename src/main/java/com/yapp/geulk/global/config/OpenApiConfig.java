@@ -8,6 +8,8 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import static io.swagger.v3.oas.models.security.SecurityScheme.Type.HTTP;
+
 @Configuration
 public class OpenApiConfig {
 
@@ -16,7 +18,7 @@ public class OpenApiConfig {
     @Bean
     public OpenAPI openApi() {
         SecurityScheme accessTokenScheme = new SecurityScheme()
-                .type(SecurityScheme.Type.HTTP)
+                .type(HTTP)
                 .scheme("bearer")
                 .bearerFormat("JWT");
 

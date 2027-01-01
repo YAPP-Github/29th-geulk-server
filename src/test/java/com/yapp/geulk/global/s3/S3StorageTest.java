@@ -9,7 +9,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.function.Consumer;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +32,13 @@ import software.amazon.awssdk.services.s3.model.HeadObjectResponse;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 
+import static com.yapp.geulk.global.error.ErrorCode.FILE_INVALID_KEY;
+import static com.yapp.geulk.global.error.ErrorCode.FILE_NOT_UPLOADED;
+import static com.yapp.geulk.global.error.ErrorCode.FILE_STORAGE_UNAVAILABLE;
+import static com.yapp.geulk.global.error.ErrorCode.FILE_TOO_LARGE;
+import static com.yapp.geulk.global.error.ErrorCode.FILE_UNSUPPORTED_TYPE;
+import static com.yapp.geulk.global.s3.S3FileCategory.CHAT_PHOTO;
+import static java.time.ZoneOffset.UTC;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -44,7 +50,7 @@ class S3StorageTest {
 
     private static final Long MEMBER_ID = 1L;
     private static final String KEY = "chat-photos/1/photo.jpg";
-    private static final Clock CLOCK = Clock.fixed(Instant.parse("2027-01-02T03:00:00Z"), ZoneOffset.UTC);
+    private static final Clock CLOCK = Clock.fixed(Instant.parse("2027-01-02T03:00:00Z"), UTC);
 
     @Mock
     private S3Client s3Client;
@@ -70,7 +76,7 @@ class S3StorageTest {
     @Test
     @DisplayName("업로드 URL은 회원 경로의 key와 만료 시각을 함께 준다")
     void createUploadUrl() {
-        S3UploadUrl uploadUrl = s3Storage.createUploadUrl(S3FileCategory.CHAT_PHOTO, MEMBER_ID, "image/jpeg", 100);
+        S3UploadUrl uploadUrl = s3Storage.createUploadUrl(CHAT_PHOTO, MEMBER_ID, "image/jpeg", 100);
 
         assertThat(uploadUrl.key()).matches("chat-photos/1/[0-9a-f-]{36}\\.jpg");
         assertThat(URI.create(uploadUrl.url()).getPath()).isEqualTo("/" + uploadUrl.key());
@@ -81,7 +87,7 @@ class S3StorageTest {
     @Test
     @DisplayName("형식과 용량을 서명해 다른 파일을 올리지 못하게 한다")
     void signTypeAndLength() {
-        S3UploadUrl uploadUrl = s3Storage.createUploadUrl(S3FileCategory.CHAT_PHOTO, MEMBER_ID, "image/jpeg", 100);
+        S3UploadUrl uploadUrl = s3Storage.createUploadUrl(CHAT_PHOTO, MEMBER_ID, "image/jpeg", 100);
 
         // 서명된 헤더가 늘면 앱에 알려 주는 headers도 함께 늘려야 한다
         assertThat(uploadUrl.url()).contains("X-Amz-SignedHeaders=content-length%3Bcontent-type%3Bhost");
@@ -95,8 +101,8 @@ class S3StorageTest {
     @DisplayName("허용하지 않은 형식은 업로드 URL을 받을 수 없다")
     void createUploadUrlWithUnsupportedType() {
         assertFails(
-                ErrorCode.FILE_UNSUPPORTED_TYPE,
-                () -> s3Storage.createUploadUrl(S3FileCategory.CHAT_PHOTO, MEMBER_ID, "image/heic", 100)
+                FILE_UNSUPPORTED_TYPE,
+                () -> s3Storage.createUploadUrl(CHAT_PHOTO, MEMBER_ID, "image/heic", 100)
         );
     }
 
@@ -105,7 +111,7 @@ class S3StorageTest {
     void validateUploaded() {
         givenUploadedFile("image/jpeg", 100L);
 
-        assertThatCode(() -> s3Storage.validateUploaded(S3FileCategory.CHAT_PHOTO, MEMBER_ID, KEY))
+        assertThatCode(() -> s3Storage.validateUploaded(CHAT_PHOTO, MEMBER_ID, KEY))
                 .doesNotThrowAnyException();
     }
 
@@ -115,8 +121,8 @@ class S3StorageTest {
     @DisplayName("다른 회원이나 다른 용도의 key는 S3를 부르지 않고 거절한다")
     void validateOtherKey(String key) {
         assertFails(
-                ErrorCode.FILE_INVALID_KEY,
-                () -> s3Storage.validateUploaded(S3FileCategory.CHAT_PHOTO, MEMBER_ID, key)
+                FILE_INVALID_KEY,
+                () -> s3Storage.validateUploaded(CHAT_PHOTO, MEMBER_ID, key)
         );
         verifyNoInteractions(s3Client);
     }
@@ -128,8 +134,8 @@ class S3StorageTest {
                 .willThrow(NoSuchKeyException.builder().build());
 
         assertFails(
-                ErrorCode.FILE_NOT_UPLOADED,
-                () -> s3Storage.validateUploaded(S3FileCategory.CHAT_PHOTO, MEMBER_ID, KEY)
+                FILE_NOT_UPLOADED,
+                () -> s3Storage.validateUploaded(CHAT_PHOTO, MEMBER_ID, KEY)
         );
     }
 
@@ -139,8 +145,8 @@ class S3StorageTest {
         givenUploadedFile("image/jpeg", 11L * 1024 * 1024);
 
         assertFails(
-                ErrorCode.FILE_TOO_LARGE,
-                () -> s3Storage.validateUploaded(S3FileCategory.CHAT_PHOTO, MEMBER_ID, KEY)
+                FILE_TOO_LARGE,
+                () -> s3Storage.validateUploaded(CHAT_PHOTO, MEMBER_ID, KEY)
         );
     }
 
@@ -163,10 +169,10 @@ class S3StorageTest {
                 .willThrow(SdkClientException.create("timeout"));
 
         assertFails(
-                ErrorCode.FILE_STORAGE_UNAVAILABLE,
-                () -> s3Storage.validateUploaded(S3FileCategory.CHAT_PHOTO, MEMBER_ID, KEY)
+                FILE_STORAGE_UNAVAILABLE,
+                () -> s3Storage.validateUploaded(CHAT_PHOTO, MEMBER_ID, KEY)
         );
-        assertFails(ErrorCode.FILE_STORAGE_UNAVAILABLE, () -> s3Storage.deleteFile(KEY));
+        assertFails(FILE_STORAGE_UNAVAILABLE, () -> s3Storage.deleteFile(KEY));
     }
 
     private void givenUploadedFile(

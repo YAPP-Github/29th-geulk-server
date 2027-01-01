@@ -19,14 +19,14 @@ paths:
 
 ## 생성
 
-- `response`와 `internal`은 `@Builder(access = AccessLevel.PRIVATE)`를 붙이고 정적 팩토리로만 만든다. 팩토리 안에서도 `new`를 쓰지 않고 빌더로 채운다
+- `response`와 `internal`은 `@Builder(access = PRIVATE)`를 붙이고 정적 팩토리로만 만든다. 팩토리 안에서도 `new`를 쓰지 않고 빌더로 채운다
 - 팩토리 이름은 객체 하나를 바꿔 담으면 `from`, 값 여러 개를 모으면 `of`다
 - `request`는 JSON에서 만들어지므로 빌더와 팩토리를 두지 않는다
 - `global`의 `ErrorResponse`, `CursorResponse`도 같은 방식으로 만든다
 
 ## 문서화와 검증
 
-- 응답 필드에는 `@Schema`를 붙인다. 항상 값이 있으면 `requiredMode = Schema.RequiredMode.REQUIRED`를 적고, 이름만으로 모호하면 `description`을 적는다
+- 응답 필드에는 `@Schema`를 붙인다. 항상 값이 있으면 `requiredMode = REQUIRED`를 적고, 이름만으로 모호하면 `description`을 적는다
 - 요청 형식은 Bean Validation 어노테이션으로 검증한다
 
 ## 모양
@@ -47,17 +47,17 @@ public record CreateRoomRequest(
         Integer penaltyThreshold
 ) {}
 
-@Builder(access = AccessLevel.PRIVATE)
+@Builder(access = PRIVATE)
 public record TokenResponse(
         @Schema(
                 description = "API 요청에 쓰는 토큰",
-                requiredMode = Schema.RequiredMode.REQUIRED
+                requiredMode = REQUIRED
         )
         String accessToken,
 
         @Schema(
                 description = "재발급에 쓰는 토큰",
-                requiredMode = Schema.RequiredMode.REQUIRED
+                requiredMode = REQUIRED
         )
         String refreshToken
 ) {

@@ -1,7 +1,6 @@
 package com.yapp.geulk.global.s3;
 
 import com.yapp.geulk.global.common.KoreanTime;
-import com.yapp.geulk.global.error.ErrorCode;
 import com.yapp.geulk.global.error.RestApiException;
 import com.yapp.geulk.global.properties.S3Properties;
 import java.time.LocalDateTime;
@@ -18,6 +17,10 @@ import software.amazon.awssdk.services.s3.model.HeadObjectResponse;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.PresignedPutObjectRequest;
+
+import static com.yapp.geulk.global.error.ErrorCode.FILE_INVALID_KEY;
+import static com.yapp.geulk.global.error.ErrorCode.FILE_NOT_UPLOADED;
+import static com.yapp.geulk.global.error.ErrorCode.FILE_STORAGE_UNAVAILABLE;
 
 @Component
 @RequiredArgsConstructor
@@ -64,7 +67,7 @@ public class S3Storage {
             String key
     ) {
         if (key == null || !key.startsWith(category.createKeyPrefix(memberId))) {
-            throw new RestApiException(ErrorCode.FILE_INVALID_KEY);
+            throw new RestApiException(FILE_INVALID_KEY);
         }
 
         HeadObjectResponse uploadedFile = callS3(() -> findUploadedFile(key));
@@ -86,7 +89,7 @@ public class S3Storage {
         try {
             return s3Client.headObject(head -> head.bucket(s3Properties.bucket()).key(key));
         } catch (NoSuchKeyException e) {
-            throw new RestApiException(ErrorCode.FILE_NOT_UPLOADED);
+            throw new RestApiException(FILE_NOT_UPLOADED);
         }
     }
 
@@ -95,7 +98,7 @@ public class S3Storage {
             return s3Call.get();
         } catch (SdkException e) {
             log.error("파일 저장소 호출 실패", e);
-            throw new RestApiException(ErrorCode.FILE_STORAGE_UNAVAILABLE);
+            throw new RestApiException(FILE_STORAGE_UNAVAILABLE);
         }
     }
 }
