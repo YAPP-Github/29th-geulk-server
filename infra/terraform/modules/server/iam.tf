@@ -42,3 +42,8 @@ resource "aws_iam_instance_profile" "server" {
   name = "${var.name_prefix}-server"
   role = aws_iam_role.server.name
 }
+
+resource "aws_iam_role_policy_attachment" "session_manager" {
+  role       = aws_iam_role.server.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}

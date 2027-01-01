@@ -1,11 +1,8 @@
 # 이 파일을 terraform.tfvars로 복사해서 값을 채운다. terraform.tfvars는 git에 올라가지 않는다.
-# 내 IP 확인: curl https://checkip.amazonaws.com
-# 뒤의 /32는 "정확히 이 IP 하나"라는 뜻이다.
-
-ssh_allowed_cidrs = {
-  "my-home" = "203.0.113.10/32"
-}
 
 # DB 비밀번호 만들기: openssl rand -hex 24
 # 만든 값은 팀 비밀번호 관리 도구에도 저장한다. AWS와 Terraform 어디에서도 다시 볼 수 없다.
 db_password = ""
+
+# 내 공개 키 확인: cat ~/.ssh/id_ed25519.pub   (한 줄 전체를 넣는다)
+ssh_public_key = "ssh-..."
