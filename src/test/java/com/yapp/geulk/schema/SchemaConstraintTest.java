@@ -166,7 +166,7 @@ class SchemaConstraintTest {
                 () ->
                         insert(
                                 "goal_verification_photos",
-                                "verification_id, image_url, sort_order",
+                                "verification_id, image_key, sort_order",
                                 verificationId,
                                 "1.jpg",
                                 sortOrder

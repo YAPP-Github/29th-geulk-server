@@ -16,6 +16,11 @@ jwt:
   access-token-ttl: 1h
   refresh-token-ttl: 30d
 
+s3:
+  region: ap-northeast-2
+  upload-url-ttl: 10m
+  download-url-ttl: 1h
+
 social-login:
   apple:
     issuer: https://appleid.apple.com

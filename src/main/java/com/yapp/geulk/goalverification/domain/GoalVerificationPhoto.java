@@ -30,7 +30,7 @@ public class GoalVerificationPhoto extends BaseTimeEntity {
     private GoalVerification verification;
 
     @Column(nullable = false)
-    private String imageUrl;
+    private String imageKey;
 
     @Column(nullable = false)
     private int sortOrder;

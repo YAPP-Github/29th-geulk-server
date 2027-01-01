@@ -49,10 +49,10 @@ public class ChatMessage extends BaseTimeEntity {
     private String content;
 
     @Column
-    private String imageUrl;
+    private String imageKey;
 
     @Column
-    private String audioUrl;
+    private String audioKey;
 
     @Column
     private String emojiCode;

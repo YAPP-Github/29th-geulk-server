@@ -7,6 +7,9 @@ spring:
 jwt:
   secret: ${JWT_SECRET}
 
+s3:
+  bucket: geulk-dev-files
+
 social-login:
   apple:
     audiences: ${APPLE_AUDIENCES}
