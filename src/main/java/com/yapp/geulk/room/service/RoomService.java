@@ -39,7 +39,7 @@ public class RoomService {
 
         Room room = Room.create(
                 request.name(),
-                inviteCodeProvider.createInviteCode(),
+                createUniqueInviteCode(),
                 request.penaltyContent(),
                 request.penaltyThreshold()
         );
@@ -54,5 +54,13 @@ public class RoomService {
         }
 
         return RoomResponse.from(room);
+    }
+
+    private String createUniqueInviteCode() {
+        String inviteCode = inviteCodeProvider.createInviteCode();
+        while (roomRepository.existsByInviteCode(inviteCode)) {
+            inviteCode = inviteCodeProvider.createInviteCode();
+        }
+        return inviteCode;
     }
 }

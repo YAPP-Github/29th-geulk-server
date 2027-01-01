@@ -131,6 +131,17 @@ class RoomServiceTest {
     }
 
     @Test
+    @DisplayName("초대 코드가 이미 있으면 새 코드를 다시 만든다")
+    void recreateInviteCodeWhenDuplicated() {
+        given(inviteCodeProvider.createInviteCode()).willReturn(INVITE_CODE, "zY9xW8vU");
+        given(roomRepository.existsByInviteCode(INVITE_CODE)).willReturn(true);
+
+        RoomResponse response = roomService.createRoom(MEMBER_ID, REQUEST);
+
+        assertThat(response.inviteCode()).isEqualTo("zY9xW8vU");
+    }
+
+    @Test
     @DisplayName("응답에 초대 코드가 담긴다")
     void respondInviteCode() {
         RoomResponse response = roomService.createRoom(MEMBER_ID, REQUEST);
