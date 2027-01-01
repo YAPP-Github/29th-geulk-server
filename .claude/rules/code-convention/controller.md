@@ -41,7 +41,7 @@ public class RoomController {
 
     @PostMapping
     public ResponseEntity<RoomResponse> createRoom(@Valid @RequestBody CreateRoomRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(roomService.createRoom(request));
+        return ResponseEntity.status(CREATED).body(roomService.createRoom(request));
     }
 }
 ```

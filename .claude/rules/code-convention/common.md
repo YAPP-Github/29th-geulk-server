@@ -22,7 +22,7 @@ paths:
 
 ## Lombok
 
-- `@Getter`, `@RequiredArgsConstructor`, `@NoArgsConstructor(access = PROTECTED)`만 쓴다. DTO에는 `@Builder(access = AccessLevel.PRIVATE)`도 쓴다
+- `@Getter`, `@RequiredArgsConstructor`, `@NoArgsConstructor(access = PROTECTED)`만 쓴다. DTO에는 `@Builder(access = PRIVATE)`도 쓴다
 - `@Setter`, `@Data`를 비롯한 나머지는 쓰지 않는다. 로거는 `LoggerFactory.getLogger`로 직접 선언한다
 
 ## 에러 처리
@@ -34,9 +34,9 @@ paths:
 - 4xx 로그에는 예외 종류와 필드 이름만 남긴다. 사용자가 입력한 값은 남기지 않는다
 
 ```java
-ROOM_NOT_FOUND(HttpStatus.NOT_FOUND, "방을 찾을 수 없습니다."),
+ROOM_NOT_FOUND(NOT_FOUND, "방을 찾을 수 없습니다."),
 
-throw new RestApiException(ErrorCode.ROOM_NOT_FOUND);
+throw new RestApiException(ROOM_NOT_FOUND);
 ```
 
 ## 날짜와 시각
@@ -91,6 +91,8 @@ refreshTokenRepository.save(
 ### 어노테이션과 import
 
 - 필드의 어노테이션은 필드와 다른 줄에 둔다. 메서드 파라미터의 어노테이션은 같은 줄에 둔다 (`@Valid @RequestBody LoginRequest request`). DTO record의 필드는 `dto.md`를 따른다
+- enum 값과 상수는 static import로 쓴다 (`RestApiException(ROOM_NOT_FOUND)`, `@Enumerated(STRING)`). 한 파일에서 이름이 겹치면 클래스 이름을 붙인다
+- 메서드는 static import로 쓰지 않는다 (`Map.of`, `Duration.ofSeconds`). 테스트의 검증, 스텁 메서드(`assertThat`, `given`)는 예외다
 - static import는 일반 import 아래에 한 줄 띄우고 둔다. 와일드카드(`*`)를 쓰지 않는다
 
 ### 빈 줄

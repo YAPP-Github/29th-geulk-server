@@ -3,7 +3,6 @@ package com.yapp.geulk.global.config;
 import com.yapp.geulk.global.auth.AuthErrorHandler;
 import com.yapp.geulk.global.properties.JwtProperties;
 import com.yapp.geulk.global.properties.SocialLoginProperties;
-import jakarta.servlet.DispatcherType;
 import java.util.Base64;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -13,13 +12,15 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+
+import static jakarta.servlet.DispatcherType.ERROR;
+import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
+import static org.springframework.security.oauth2.jose.jws.MacAlgorithm.HS256;
 
 @Configuration
 @EnableConfigurationProperties({JwtProperties.class, SocialLoginProperties.class})
@@ -44,7 +45,7 @@ public class SecurityConfig {
     ) {
         return stateless(http)
                 .authorizeHttpRequests(requests -> requests
-                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .dispatcherTypeMatchers(ERROR).permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated()
                 )
@@ -72,14 +73,14 @@ public class SecurityConfig {
     @Bean
     public JwtEncoder jwtEncoder(SecretKey accessTokenKey) {
         return NimbusJwtEncoder.withSecretKey(accessTokenKey)
-                .algorithm(MacAlgorithm.HS256)
+                .algorithm(HS256)
                 .build();
     }
 
     @Bean
     public JwtDecoder jwtDecoder(SecretKey accessTokenKey) {
         return NimbusJwtDecoder.withSecretKey(accessTokenKey)
-                .macAlgorithm(MacAlgorithm.HS256)
+                .macAlgorithm(HS256)
                 .build();
     }
 
@@ -88,6 +89,6 @@ public class SecurityConfig {
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+                .sessionManagement(session -> session.sessionCreationPolicy(STATELESS));
     }
 }

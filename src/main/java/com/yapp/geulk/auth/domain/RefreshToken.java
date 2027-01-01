@@ -1,7 +1,6 @@
 package com.yapp.geulk.auth.domain;
 
 import com.yapp.geulk.global.common.BaseTimeEntity;
-import com.yapp.geulk.global.error.ErrorCode;
 import com.yapp.geulk.global.error.RestApiException;
 import com.yapp.geulk.member.domain.Member;
 import jakarta.persistence.Column;
@@ -15,6 +14,7 @@ import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import static com.yapp.geulk.global.error.ErrorCode.AUTH_INVALID_REFRESH_TOKEN;
 import static jakarta.persistence.FetchType.LAZY;
 import static jakarta.persistence.GenerationType.IDENTITY;
 import static lombok.AccessLevel.PROTECTED;
@@ -57,7 +57,7 @@ public class RefreshToken extends BaseTimeEntity {
             LocalDateTime now
     ) {
         if (!expiresAt.isAfter(now)) {
-            throw new RestApiException(ErrorCode.AUTH_INVALID_REFRESH_TOKEN);
+            throw new RestApiException(AUTH_INVALID_REFRESH_TOKEN);
         }
         tokenHash = newTokenHash;
         expiresAt = newExpiresAt;

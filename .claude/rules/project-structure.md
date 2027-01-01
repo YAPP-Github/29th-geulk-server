@@ -38,7 +38,7 @@ com.yapp.geulk
 ├─ report/               신고
 ├─ block/                차단
 ├─ auth/                 로그인, 토큰 재발급, refresh 토큰
-└─ global/               config, properties, error, response, auth, common
+└─ global/               config, properties, error, response, auth, common, s3
 ```
 
 - 패키지 이름은 소문자를 붙여 쓴다 (`roommember`). 대문자나 밑줄을 넣지 않는다

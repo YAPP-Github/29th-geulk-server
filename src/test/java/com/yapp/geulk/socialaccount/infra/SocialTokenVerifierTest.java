@@ -1,7 +1,6 @@
 package com.yapp.geulk.socialaccount.infra;
 
 import com.nimbusds.jose.JOSEException;
-import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSASigner;
 import com.nimbusds.jose.jwk.JWKSet;
@@ -14,13 +13,11 @@ import com.yapp.geulk.global.error.ErrorCode;
 import com.yapp.geulk.global.error.RestApiException;
 import com.yapp.geulk.global.properties.SocialLoginProperties;
 import com.yapp.geulk.global.properties.SocialLoginProperties.Provider;
-import com.yapp.geulk.socialaccount.domain.SocialProvider;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
@@ -32,6 +29,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static com.nimbusds.jose.JWSAlgorithm.RS256;
+import static com.yapp.geulk.global.error.ErrorCode.AUTH_INVALID_SOCIAL_TOKEN;
+import static com.yapp.geulk.global.error.ErrorCode.AUTH_PROVIDER_UNAVAILABLE;
+import static com.yapp.geulk.socialaccount.domain.SocialProvider.APPLE;
+import static com.yapp.geulk.socialaccount.domain.SocialProvider.KAKAO;
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -57,7 +60,7 @@ class SocialTokenVerifierTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        byte[] keys = new JWKSet(key.toPublicJWK()).toString().getBytes(StandardCharsets.UTF_8);
+        byte[] keys = new JWKSet(key.toPublicJWK()).toString().getBytes(UTF_8);
         keyServer = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         keyServer.createContext("/keys", exchange -> {
             keyRequests.incrementAndGet();
@@ -87,8 +90,8 @@ class SocialTokenVerifierTest {
         String apple = createToken(key, "key", APPLE_ISSUER, "apple-app", VALID);
         String kakao = createToken(key, "key", KAKAO_ISSUER, "kakao-app", VALID);
 
-        assertThat(verifier.verify(SocialProvider.APPLE, apple)).isEqualTo("100");
-        assertThat(verifier.verify(SocialProvider.KAKAO, kakao)).isEqualTo("100");
+        assertThat(verifier.verify(APPLE, apple)).isEqualTo("100");
+        assertThat(verifier.verify(KAKAO, kakao)).isEqualTo("100");
     }
 
     @Test
@@ -126,7 +129,7 @@ class SocialTokenVerifierTest {
     void keyServerDown() throws JOSEException {
         keyServer.stop(0);
 
-        assertFails(createToken(key, "key", KAKAO_ISSUER, "kakao-app", VALID), ErrorCode.AUTH_PROVIDER_UNAVAILABLE);
+        assertFails(createToken(key, "key", KAKAO_ISSUER, "kakao-app", VALID), AUTH_PROVIDER_UNAVAILABLE);
     }
 
     @Test
@@ -134,24 +137,24 @@ class SocialTokenVerifierTest {
     void limitKeyRequests() throws JOSEException {
         String unknownKey = createToken(key, "unknown", KAKAO_ISSUER, "kakao-app", VALID);
         for (int i = 0; i < 10; i++) {
-            assertThatThrownBy(() -> verifier.verify(SocialProvider.KAKAO, unknownKey))
+            assertThatThrownBy(() -> verifier.verify(KAKAO, unknownKey))
                     .isInstanceOf(RestApiException.class);
         }
 
         assertThat(keyRequests.get()).isLessThanOrEqualTo(2);
         String valid = createToken(key, "key", KAKAO_ISSUER, "kakao-app", VALID);
-        assertThat(verifier.verify(SocialProvider.KAKAO, valid)).isEqualTo("100");
+        assertThat(verifier.verify(KAKAO, valid)).isEqualTo("100");
     }
 
     private void assertRejected(String idToken) {
-        assertFails(idToken, ErrorCode.AUTH_INVALID_SOCIAL_TOKEN);
+        assertFails(idToken, AUTH_INVALID_SOCIAL_TOKEN);
     }
 
     private void assertFails(
             String idToken,
             ErrorCode errorCode
     ) {
-        assertThatThrownBy(() -> verifier.verify(SocialProvider.KAKAO, idToken))
+        assertThatThrownBy(() -> verifier.verify(KAKAO, idToken))
                 .isInstanceOf(RestApiException.class)
                 .extracting("errorCode")
                 .isEqualTo(errorCode);
@@ -166,7 +169,7 @@ class SocialTokenVerifierTest {
     ) throws JOSEException {
         Instant expiresAt = Instant.now().plus(expiresIn);
         SignedJWT token = new SignedJWT(
-                new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(keyId).build(),
+                new JWSHeader.Builder(RS256).keyID(keyId).build(),
                 new JWTClaimsSet.Builder()
                         .issuer(issuer)
                         .audience(audience)

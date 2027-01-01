@@ -6,7 +6,6 @@ import com.yapp.geulk.auth.repository.RefreshTokenRepository;
 import com.yapp.geulk.auth.support.AccessTokenProvider;
 import com.yapp.geulk.auth.support.RefreshTokenProvider;
 import com.yapp.geulk.global.common.KoreanTime;
-import com.yapp.geulk.global.error.ErrorCode;
 import com.yapp.geulk.global.error.RestApiException;
 import com.yapp.geulk.global.properties.JwtProperties;
 import com.yapp.geulk.member.domain.Member;
@@ -14,6 +13,8 @@ import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import static com.yapp.geulk.global.error.ErrorCode.AUTH_INVALID_REFRESH_TOKEN;
 
 @Service
 @RequiredArgsConstructor
@@ -46,7 +47,7 @@ public class TokenService {
     public TokenResponse rotateTokens(String refreshToken) {
         String tokenHash = refreshTokenProvider.hashRefreshToken(refreshToken);
         RefreshToken savedRefreshToken = refreshTokenRepository.findByTokenHash(tokenHash)
-                .orElseThrow(() -> new RestApiException(ErrorCode.AUTH_INVALID_REFRESH_TOKEN));
+                .orElseThrow(() -> new RestApiException(AUTH_INVALID_REFRESH_TOKEN));
 
         String newRefreshToken = refreshTokenProvider.createRefreshToken();
         LocalDateTime now = koreanTime.now();

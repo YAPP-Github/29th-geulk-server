@@ -1,0 +1,45 @@
+services:
+  app:
+    image: ${APP_IMAGE}
+    env_file: .env
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE}
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      JAVA_TOOL_OPTIONS: -Xmx384m -XX:+UseSerialGC
+    mem_limit: 700m
+    restart: unless-stopped
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ap-northeast-2
+        awslogs-group: ${LOG_GROUP}
+        awslogs-stream: app
+
+        awslogs-multiline-pattern: '^\d{4}-\d{2}-\d{2}T'
+
+        mode: non-blocking
+
+  caddy:
+    image: caddy:2
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - app
+    mem_limit: 100m
+    restart: unless-stopped
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ap-northeast-2
+        awslogs-group: ${LOG_GROUP}
+        awslogs-stream: caddy
+        mode: non-blocking
+
+volumes:
+  caddy_data:

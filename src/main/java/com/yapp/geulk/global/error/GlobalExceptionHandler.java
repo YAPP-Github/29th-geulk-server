@@ -11,6 +11,12 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import static com.yapp.geulk.global.error.ErrorCode.COMMON_INTERNAL_ERROR;
+import static com.yapp.geulk.global.error.ErrorCode.COMMON_INVALID_REQUEST;
+import static com.yapp.geulk.global.error.ErrorCode.COMMON_METHOD_NOT_ALLOWED;
+import static com.yapp.geulk.global.error.ErrorCode.COMMON_NOT_FOUND;
+import static com.yapp.geulk.global.error.ErrorCode.COMMON_UNSUPPORTED_MEDIA_TYPE;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
@@ -22,7 +28,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException(Exception e) {
         logger.error("처리하지 못한 예외", e);
-        return toResponse(ErrorCode.COMMON_INTERNAL_ERROR);
+        return toResponse(COMMON_INTERNAL_ERROR);
     }
 
     @Override
@@ -42,13 +48,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private ErrorCode resolveErrorCode(HttpStatusCode statusCode) {
         if (statusCode.is5xxServerError()) {
-            return ErrorCode.COMMON_INTERNAL_ERROR;
+            return COMMON_INTERNAL_ERROR;
         }
         return switch (statusCode.value()) {
-            case 404 -> ErrorCode.COMMON_NOT_FOUND;
-            case 405 -> ErrorCode.COMMON_METHOD_NOT_ALLOWED;
-            case 415 -> ErrorCode.COMMON_UNSUPPORTED_MEDIA_TYPE;
-            default -> ErrorCode.COMMON_INVALID_REQUEST;
+            case 404 -> COMMON_NOT_FOUND;
+            case 405 -> COMMON_METHOD_NOT_ALLOWED;
+            case 415 -> COMMON_UNSUPPORTED_MEDIA_TYPE;
+            default -> COMMON_INVALID_REQUEST;
         };
     }
 

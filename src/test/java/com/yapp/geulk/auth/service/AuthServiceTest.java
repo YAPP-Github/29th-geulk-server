@@ -4,11 +4,9 @@ import com.yapp.geulk.auth.dto.request.LoginRequest;
 import com.yapp.geulk.auth.dto.request.ReissueTokenRequest;
 import com.yapp.geulk.auth.dto.response.LoginResponse;
 import com.yapp.geulk.auth.dto.response.TokenResponse;
-import com.yapp.geulk.global.error.ErrorCode;
 import com.yapp.geulk.global.error.RestApiException;
 import com.yapp.geulk.member.domain.Member;
 import com.yapp.geulk.socialaccount.domain.SocialAccount;
-import com.yapp.geulk.socialaccount.domain.SocialProvider;
 import com.yapp.geulk.socialaccount.infra.SocialTokenVerifier;
 import com.yapp.geulk.socialaccount.repository.SocialAccountRepository;
 import com.yapp.geulk.socialaccount.service.SocialAccountService;
@@ -23,6 +21,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import static com.yapp.geulk.global.error.ErrorCode.AUTH_INVALID_SOCIAL_TOKEN;
+import static com.yapp.geulk.socialaccount.domain.SocialProvider.KAKAO;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -34,7 +34,7 @@ import static org.mockito.Mockito.never;
 class AuthServiceTest {
 
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 12, 30, 12, 0);
-    private static final LoginRequest REQUEST = new LoginRequest(SocialProvider.KAKAO, "id-token");
+    private static final LoginRequest REQUEST = new LoginRequest(KAKAO, "id-token");
     private static final TokenResponse TOKENS = TokenResponse.of("access", "refresh");
 
     @Mock
@@ -58,7 +58,7 @@ class AuthServiceTest {
         Member member = Member.create(NOW);
         ReflectionTestUtils.setField(member, "onboardedAt", NOW);
         givenVerified();
-        given(socialAccountRepository.findByProviderAndProviderUserId(SocialProvider.KAKAO, "100"))
+        given(socialAccountRepository.findByProviderAndProviderUserId(KAKAO, "100"))
                 .willReturn(Optional.of(createAccount(member)));
         given(tokenService.issueTokens(member)).willReturn(TOKENS);
 
@@ -71,9 +71,9 @@ class AuthServiceTest {
     void loginNewMember() {
         Member member = Member.create(NOW);
         givenVerified();
-        given(socialAccountRepository.findByProviderAndProviderUserId(SocialProvider.KAKAO, "100"))
+        given(socialAccountRepository.findByProviderAndProviderUserId(KAKAO, "100"))
                 .willReturn(Optional.empty());
-        given(socialAccountService.registerMember(SocialProvider.KAKAO, "100")).willReturn(member);
+        given(socialAccountService.registerMember(KAKAO, "100")).willReturn(member);
         given(tokenService.issueTokens(member)).willReturn(TOKENS);
 
         assertThat(authService.login(REQUEST)).isEqualTo(LoginResponse.of(TOKENS, false));
@@ -84,9 +84,9 @@ class AuthServiceTest {
     void loginConcurrentSignup() {
         Member member = Member.create(NOW);
         givenVerified();
-        given(socialAccountRepository.findByProviderAndProviderUserId(SocialProvider.KAKAO, "100"))
+        given(socialAccountRepository.findByProviderAndProviderUserId(KAKAO, "100"))
                 .willReturn(Optional.empty(), Optional.of(createAccount(member)));
-        given(socialAccountService.registerMember(SocialProvider.KAKAO, "100"))
+        given(socialAccountService.registerMember(KAKAO, "100"))
                 .willThrow(new DataIntegrityViolationException("duplicate"));
         given(tokenService.issueTokens(member)).willReturn(TOKENS);
 
@@ -98,9 +98,9 @@ class AuthServiceTest {
     void loginUnexpectedViolation() {
         DataIntegrityViolationException violation = new DataIntegrityViolationException("other");
         givenVerified();
-        given(socialAccountRepository.findByProviderAndProviderUserId(SocialProvider.KAKAO, "100"))
+        given(socialAccountRepository.findByProviderAndProviderUserId(KAKAO, "100"))
                 .willReturn(Optional.empty());
-        given(socialAccountService.registerMember(SocialProvider.KAKAO, "100")).willThrow(violation);
+        given(socialAccountService.registerMember(KAKAO, "100")).willThrow(violation);
 
         assertThatThrownBy(() -> authService.login(REQUEST)).isSameAs(violation);
         then(tokenService).shouldHaveNoInteractions();
@@ -109,13 +109,13 @@ class AuthServiceTest {
     @Test
     @DisplayName("ID 토큰 검증에 실패하면 회원을 조회하지 않는다")
     void loginInvalidToken() {
-        given(socialTokenVerifier.verify(SocialProvider.KAKAO, "id-token"))
-                .willThrow(new RestApiException(ErrorCode.AUTH_INVALID_SOCIAL_TOKEN));
+        given(socialTokenVerifier.verify(KAKAO, "id-token"))
+                .willThrow(new RestApiException(AUTH_INVALID_SOCIAL_TOKEN));
 
         assertThatThrownBy(() -> authService.login(REQUEST))
                 .isInstanceOf(RestApiException.class)
                 .extracting("errorCode")
-                .isEqualTo(ErrorCode.AUTH_INVALID_SOCIAL_TOKEN);
+                .isEqualTo(AUTH_INVALID_SOCIAL_TOKEN);
         then(socialAccountRepository).shouldHaveNoInteractions();
         then(socialAccountService).shouldHaveNoInteractions();
     }
@@ -129,10 +129,10 @@ class AuthServiceTest {
     }
 
     private SocialAccount createAccount(Member member) {
-        return SocialAccount.create(member, SocialProvider.KAKAO, "100");
+        return SocialAccount.create(member, KAKAO, "100");
     }
 
     private void givenVerified() {
-        given(socialTokenVerifier.verify(SocialProvider.KAKAO, "id-token")).willReturn("100");
+        given(socialTokenVerifier.verify(KAKAO, "id-token")).willReturn("100");
     }
 }

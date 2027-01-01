@@ -9,12 +9,11 @@ paths:
 ## 매핑
 
 - 클래스 어노테이션은 `@Entity`, `@Getter`, `@Table`, `@NoArgsConstructor(access = PROTECTED)` 순서로 붙인다
-- `LAZY`, `IDENTITY`, `PROTECTED`는 static import로 쓴다. `EnumType.STRING`은 이름만으로 뜻이 모호해 그대로 쓴다
 - 테이블 이름은 복수형 snake_case로 짓고 `@Table`에 명시한다 (`@Table(name = "room_members")`)
 - PK는 `Long` + `IDENTITY`다
 - `BaseTimeEntity`를 상속한다. `created_at`, `updated_at`은 JPA Auditing이 채우므로 직접 넣지 않는다
 - PK를 뺀 모든 컬럼 필드에 `@Column`이나 `@JoinColumn`을 붙인다. NULL을 허용하지 않을 때만 `nullable = false`를 적는다.
-- enum은 `@Enumerated(EnumType.STRING)`으로 저장한다
+- enum은 `@Enumerated(STRING)`으로 저장한다
 - 연관관계는 `@ManyToOne(fetch = LAZY)`가 기본이다. 양방향은 필요할 때만 쓴다
 - FK에 유니크가 걸린 1:1은 FK를 가진 쪽에 `@OneToOne(fetch = LAZY)`를 둔다
 - FK 컬럼 이름은 `@JoinColumn(name = "...")`에 명시한다
@@ -45,10 +44,10 @@ public static Block create(
 
 ```java
 public void close(LocalDateTime now) {
-    if (status == RoomStatus.CLOSED) {
-        throw new RestApiException(ErrorCode.ROOM_ALREADY_CLOSED);
+    if (status == CLOSED) {
+        throw new RestApiException(ROOM_ALREADY_CLOSED);
     }
-    status = RoomStatus.CLOSED;
+    status = CLOSED;
     closedAt = now;
 }
 ```

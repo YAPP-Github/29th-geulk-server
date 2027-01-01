@@ -4,10 +4,10 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static java.time.ZoneOffset.UTC;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class KoreanTimeTest {
@@ -34,6 +34,6 @@ class KoreanTimeTest {
     }
 
     private KoreanTime koreanTimeAt(String instant) {
-        return new KoreanTime(Clock.fixed(Instant.parse(instant), ZoneOffset.UTC));
+        return new KoreanTime(Clock.fixed(Instant.parse(instant), UTC));
     }
 }

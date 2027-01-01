@@ -12,6 +12,9 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
+import static com.yapp.geulk.global.error.ErrorCode.AUTH_FORBIDDEN;
+import static com.yapp.geulk.global.error.ErrorCode.AUTH_UNAUTHORIZED;
+
 @Component
 @RequiredArgsConstructor
 public class AuthErrorHandler implements AuthenticationEntryPoint, AccessDeniedHandler {
@@ -24,7 +27,7 @@ public class AuthErrorHandler implements AuthenticationEntryPoint, AccessDeniedH
             HttpServletResponse response,
             AuthenticationException e
     ) {
-        resolve(request, response, ErrorCode.AUTH_UNAUTHORIZED);
+        resolve(request, response, AUTH_UNAUTHORIZED);
     }
 
     @Override
@@ -33,7 +36,7 @@ public class AuthErrorHandler implements AuthenticationEntryPoint, AccessDeniedH
             HttpServletResponse response,
             AccessDeniedException e
     ) {
-        resolve(request, response, ErrorCode.AUTH_FORBIDDEN);
+        resolve(request, response, AUTH_FORBIDDEN);
     }
 
     private void resolve(

@@ -4,7 +4,6 @@ import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.jwk.source.JWKSourceBuilder;
 import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jose.util.DefaultResourceRetriever;
-import com.yapp.geulk.global.error.ErrorCode;
 import com.yapp.geulk.global.error.RestApiException;
 import com.yapp.geulk.global.properties.SocialLoginProperties;
 import com.yapp.geulk.socialaccount.domain.SocialProvider;
@@ -17,13 +16,19 @@ import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.jwt.JwtClaimNames;
 import org.springframework.security.oauth2.jwt.JwtClaimValidator;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.stereotype.Component;
+
+import static com.nimbusds.jose.jwk.source.JWKSourceBuilder.DEFAULT_HTTP_SIZE_LIMIT;
+import static com.yapp.geulk.global.error.ErrorCode.AUTH_INVALID_SOCIAL_TOKEN;
+import static com.yapp.geulk.global.error.ErrorCode.AUTH_PROVIDER_UNAVAILABLE;
+import static com.yapp.geulk.socialaccount.domain.SocialProvider.APPLE;
+import static com.yapp.geulk.socialaccount.domain.SocialProvider.KAKAO;
+import static org.springframework.security.oauth2.jwt.JwtClaimNames.AUD;
 
 @Component
 public class SocialTokenVerifier {
@@ -35,8 +40,8 @@ public class SocialTokenVerifier {
 
     public SocialTokenVerifier(SocialLoginProperties properties) {
         decoders = Map.of(
-                SocialProvider.APPLE, createDecoder(properties.apple()),
-                SocialProvider.KAKAO, createDecoder(properties.kakao())
+                APPLE, createDecoder(properties.apple()),
+                KAKAO, createDecoder(properties.kakao())
         );
     }
 
@@ -48,10 +53,10 @@ public class SocialTokenVerifier {
             return decoders.get(provider).decode(idToken).getSubject();
         } catch (BadJwtException e) {
             log.warn("소셜 토큰 검증 실패 {} {}", provider, e.getClass().getSimpleName());
-            throw new RestApiException(ErrorCode.AUTH_INVALID_SOCIAL_TOKEN);
+            throw new RestApiException(AUTH_INVALID_SOCIAL_TOKEN);
         } catch (JwtException e) {
             log.error("소셜 공개키 조회 실패 {}", provider, e);
-            throw new RestApiException(ErrorCode.AUTH_PROVIDER_UNAVAILABLE);
+            throw new RestApiException(AUTH_PROVIDER_UNAVAILABLE);
         }
     }
 
@@ -59,7 +64,7 @@ public class SocialTokenVerifier {
         DefaultResourceRetriever keyRetriever = new DefaultResourceRetriever(
                 TIMEOUT_MILLIS,
                 TIMEOUT_MILLIS,
-                JWKSourceBuilder.DEFAULT_HTTP_SIZE_LIMIT
+                DEFAULT_HTTP_SIZE_LIMIT
         );
         JWKSource<SecurityContext> keySource = JWKSourceBuilder.create(provider.jwkSetUrl(), keyRetriever)
                 .cache(true)
@@ -68,7 +73,7 @@ public class SocialTokenVerifier {
 
         OAuth2TokenValidator<Jwt> issuerValidator = JwtValidators.createDefaultWithIssuer(provider.issuer());
         OAuth2TokenValidator<Jwt> audienceValidator = new JwtClaimValidator<List<String>>(
-                JwtClaimNames.AUD,
+                AUD,
                 audiences -> audiences != null && !Collections.disjoint(audiences, provider.audiences())
         );
 

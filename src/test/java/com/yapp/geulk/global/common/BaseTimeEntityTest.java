@@ -6,7 +6,6 @@ import com.yapp.geulk.global.config.JpaAuditingConfig;
 import com.yapp.geulk.global.config.TimeConfig;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.time.temporal.ChronoUnit;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -17,6 +16,7 @@ import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Import;
 
+import static java.time.temporal.ChronoUnit.MINUTES;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
@@ -55,7 +55,7 @@ class BaseTimeEntityTest {
 
         assertThat(saved.getCreatedAt())
                 .isCloseTo(
-                        LocalDateTime.now(ZoneId.of("Asia/Seoul")), within(1, ChronoUnit.MINUTES)
+                        LocalDateTime.now(ZoneId.of("Asia/Seoul")), within(1, MINUTES)
                 );
     }
 

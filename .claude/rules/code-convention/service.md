@@ -17,7 +17,7 @@ paths:
 @Transactional
 public void closeRoom(Long roomId) {
     Room room = roomRepository.findById(roomId)
-            .orElseThrow(() -> new RestApiException(ErrorCode.ROOM_NOT_FOUND));
+            .orElseThrow(() -> new RestApiException(ROOM_NOT_FOUND));
     room.close();
 }
 ```

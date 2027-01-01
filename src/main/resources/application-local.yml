@@ -7,6 +7,10 @@ spring:
 jwt:
   secret: ${JWT_SECRET:Z2V1bGstbG9jYWwtb25seS1zZWNyZXQtZG8tbm90LXVzZS1lbHNld2hlcmU=}
 
+s3:
+  bucket: geulk-local-files
+  endpoint: ${S3_ENDPOINT:http://localhost:9090}
+
 social-login:
   apple:
     audiences: ${APPLE_AUDIENCES:team.nodelayjiyeon.Geulk}
