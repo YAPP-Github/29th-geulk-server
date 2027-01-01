@@ -37,4 +37,14 @@ public class Member extends BaseTimeEntity {
 
     @Column
     private LocalDateTime deletedAt;
+
+    public static Member create(LocalDateTime now) {
+        Member member = new Member();
+        member.lastActiveAt = now;
+        return member;
+    }
+
+    public boolean isOnboarded() {
+        return onboardedAt != null;
+    }
 }

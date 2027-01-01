@@ -44,7 +44,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         if: steps.changes.outputs.docs_only != 'true'
 
-      - name: 포맷 검사, 단위 테스트, 빌드
+      - name: 안 쓰는 import 검사, 단위 테스트, 빌드
         if: steps.changes.outputs.docs_only != 'true'
         run: ./gradlew build
 

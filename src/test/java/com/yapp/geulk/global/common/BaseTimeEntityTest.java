@@ -28,7 +28,11 @@ import static org.assertj.core.api.Assertions.within;
     KoreanTime.class
 })
 @DataJpaTest(
-        properties = {"spring.jpa.hibernate.ddl-auto=create-drop", "spring.flyway.enabled=false"}
+        properties = {
+            "spring.jpa.hibernate.ddl-auto=create-drop",
+            "spring.flyway.enabled=false",
+            "spring.data.jpa.repositories.enabled=false"
+        }
 )
 class BaseTimeEntityTest {
 
