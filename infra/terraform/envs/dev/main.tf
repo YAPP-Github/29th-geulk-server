@@ -16,3 +16,16 @@ module "server" {
   name_prefix      = "geulk-dev"
   files_bucket_arn = module.storage.bucket_arn
 }
+
+module "database" {
+  source = "../../modules/database"
+
+  name_prefix       = "geulk-dev"
+  instance_class    = "db.t4g.micro"
+  subnet_ids        = module.network.private_subnet_ids
+  security_group_id = module.network.database_security_group_id
+
+  password = var.db_password
+
+  password_version = 1
+}

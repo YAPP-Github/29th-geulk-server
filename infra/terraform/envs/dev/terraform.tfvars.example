@@ -5,3 +5,7 @@
 ssh_allowed_cidrs = {
   "my-home" = "203.0.113.10/32"
 }
+
+# DB 비밀번호 만들기: openssl rand -hex 24
+# 만든 값은 팀 비밀번호 관리 도구에도 저장한다. AWS와 Terraform 어디에서도 다시 볼 수 없다.
+db_password = ""
