@@ -21,3 +21,8 @@ variable "ssh_public_key" {
     error_message = "ssh-로 시작하는 공개 키를 넣어야 합니다. 확인: cat ~/.ssh/id_ed25519.pub"
   }
 }
+
+variable "alert_email" {
+  description = "알람과 예산 알림을 받을 이메일"
+  type        = string
+}

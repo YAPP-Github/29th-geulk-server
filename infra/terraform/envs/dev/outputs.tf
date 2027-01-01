@@ -15,3 +15,7 @@ output "server_ip" {
 output "server_id" {
   value = module.server.instance_id
 }
+
+output "log_group_name" {
+  value = module.monitoring.log_group_name
+}

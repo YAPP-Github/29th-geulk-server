@@ -6,3 +6,7 @@ output "address" {
 output "name" {
   value = aws_db_instance.main.db_name
 }
+
+output "id" {
+  value = aws_db_instance.main.identifier
+}

@@ -8,11 +8,16 @@ services:
       JAVA_TOOL_OPTIONS: -Xmx384m -XX:+UseSerialGC
     mem_limit: 700m
     restart: unless-stopped
-    logging: &logging
-      driver: json-file
+    logging:
+      driver: awslogs
       options:
-        max-size: 10m
-        max-file: "3"
+        awslogs-region: ap-northeast-2
+        awslogs-group: ${LOG_GROUP}
+        awslogs-stream: app
+
+        awslogs-multiline-pattern: '^\d{4}-\d{2}-\d{2}T'
+
+        mode: non-blocking
 
   caddy:
     image: caddy:2
@@ -28,7 +33,13 @@ services:
       - app
     mem_limit: 100m
     restart: unless-stopped
-    logging: *logging
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ap-northeast-2
+        awslogs-group: ${LOG_GROUP}
+        awslogs-stream: caddy
+        mode: non-blocking
 
 volumes:
   caddy_data:

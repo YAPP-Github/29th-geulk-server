@@ -15,7 +15,6 @@ module "server" {
   name_prefix      = "geulk-dev"
   files_bucket_arn = module.storage.bucket_arn
 
-  # [읽는 순서 2/6] 3단계에서는 권한만 만들었다. 이제 서버 자체에 필요한 값을 더 넘긴다.
   instance_type     = "t4g.micro"
   subnet_id         = module.network.public_subnet_id
   security_group_id = module.network.server_security_group_id
@@ -33,4 +32,14 @@ module "database" {
   password = var.db_password
 
   password_version = 1
+}
+
+module "monitoring" {
+  source = "../../modules/monitoring"
+
+  name_prefix        = "geulk-dev"
+  alert_email        = var.alert_email
+  monthly_budget_usd = 50
+  instance_id        = module.server.instance_id
+  database_id        = module.database.id
 }
